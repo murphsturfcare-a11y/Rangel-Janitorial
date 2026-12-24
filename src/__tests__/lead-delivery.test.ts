@@ -363,3 +363,26 @@ describe('owner-facing notes and request audit separation', () => {
     expect(payload.customFields).toHaveLength(5);
   });
 });
+
+describe('returning inquiry',()=>{
+ const refusal=()=>Response.json({message:'This location does not allow duplicated contacts.',meta:{contactId:'existing'}},{status:400});
+ const returning={id:'existing',email:'Jamie@example.test',phone:'+19515550100',locationId:'test-office'};
+ it('saves one note on a verified duplicate without updating the contact',async()=>{
+  fetchMock.mockResolvedValueOnce(refusal()).mockResolvedValueOnce(Response.json({contact:returning}))
+   .mockResolvedValueOnce(Response.json({note:{id:'saved',contactId:'existing'}}));
+  expect(await (await lead(request())).json()).toMatchObject({success:true,submissionId});
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  expect(fetchMock.mock.calls[2][0]).toBe('https://services.leadconnectorhq.com/contacts/existing/notes');
+  expect(String(fetchMock.mock.calls[2][1]?.body)).toContain(submissionId);
+ });
+ it.each([{id:'wrong'},{email:'other@example.test'},{phone:'9515550102'},{locationId:'unknown'}])('does not write a note for a partial match',async bad=>{
+  fetchMock.mockResolvedValueOnce(refusal()).mockResolvedValueOnce(Response.json({contact:{...returning,...bad}}));
+  expect(await (await lead(request())).json()).toMatchObject({success:false});
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+ });
+ it('never retries a note after losing the receipt',async()=>{
+  fetchMock.mockResolvedValueOnce(refusal()).mockResolvedValueOnce(Response.json({contact:returning})).mockResolvedValueOnce(new Response(null,{status:503}));
+  expect(await (await lead(request())).json()).toMatchObject({outcome:'unknown',success:false});
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+ });
+});

@@ -1,3 +1,4 @@
+import {returningReceipt} from '../lib/returning';
 import { sendScope } from '../lib/scope-mail';
 import { entryDomain, validDeadline } from '../../src/lib/bids';
 import { walkthrough } from '../lib/scope-samples';
@@ -194,6 +195,7 @@ export default async function lead(req: Request): Promise<Response> {
     return respond(415, 'rejected', 'INVALID_CONTENT_TYPE', 'Please submit the quote form as JSON.');
   }
 
+  let details='';
   let payload: Record<string, unknown>;
   try {
     const body = await readBody(req);
@@ -275,7 +277,7 @@ export default async function lead(req: Request): Promise<Response> {
       context:{domain,deadline,questions,pricingVersion,campaign:campaignMetadata},
       notes: message, proposal, facility: proposal?.facility || direct?.scope.facility || facilityType || 'Commercial facility', frequency: frequency || '',
     };
-    const details = [
+    details = [
       'Website request reference: ' + submissionId,
       'Lead channel: ' + leadSource.label,
       'Attribution evidence: ' + leadSource.evidence,
@@ -326,7 +328,8 @@ export default async function lead(req: Request): Promise<Response> {
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey, Version: '2021-07-28' },
       body: JSON.stringify({ ...payload, locationId }),
     });
-    if (!result.ok) {
+    const existing=!result.ok&&record?await returningReceipt(result,record,locationId,apiKey,controller.signal,details):null;
+    if (!result.ok&&!existing) {
       console.error('lead_delivery', { submissionId, code: 'PROVIDER_REJECTED', status: result.status });
       // A server-side provider failure may happen after creating the contact.
       if (result.status >= 500 || result.status === 408) return respond(502, 'unknown', 'DELIVERY_UNCONFIRMED', 'We could not confirm receipt. Please call your local office before submitting again.');
@@ -336,7 +339,7 @@ export default async function lead(req: Request): Promise<Response> {
       }
       return respond(502, 'rejected', 'PROVIDER_REJECTED', 'Your request was not accepted. Please call your local office so we can help.');
     }
-    const receipt: unknown = await result.json();
+    const receipt: unknown = existing||await result.json();
     const contact = receipt && typeof receipt === 'object' && 'contact' in receipt ? receipt.contact : null;
     if (!contact || typeof contact !== 'object' || !('id' in contact) || typeof contact.id !== 'string' || !contact.id.trim()) {
       console.error('lead_delivery', { submissionId, code: 'INVALID_PROVIDER_RECEIPT' });
