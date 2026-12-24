@@ -343,11 +343,18 @@ export default async function lead(req: Request): Promise<Response> {
       return respond(502, 'unknown', 'DELIVERY_UNCONFIRMED', 'We could not confirm receipt. Please call your local office before submitting again.');
     }
     if (record) {
-      const [accepted] = await Promise.all([
-        mailRequested && record.proposal ? sendScope(req,contact as {id:string},record.email,record.facility,apiKey,submissionId) : false,
-        mirrorRequest(record,getEnv),
-      ]);
-      if (mailRequested) scopeEmail = accepted ? 'accepted' : 'unconfirmed';
+      if(record.context){
+        if(/^[a-zA-Z0-9_-]{5,90}$/.test(contact.id)&&/^[a-zA-Z0-9_-]{5,90}$/.test(locationId)){
+          record.context.crm={contact:contact.id,location:locationId};
+        }
+        if(mailRequested)record.context.sampleRequested=true;
+      }
+      const live=['https://rangeljanitorial.com','https://www.rangeljanitorial.com'].includes(new URL(req.url).origin);
+      const sample=live||!getEnv('SITE_NAME')?await mirrorRequest(record,getEnv):undefined;
+      if(mailRequested){
+        const accepted=record.proposal&&await sendScope(req,contact as {id:string},record.email,record.facility,apiKey,submissionId,sample);
+        scopeEmail=accepted?'accepted':'unconfirmed';
+      }
     }
     console.info('lead_delivery', { submissionId, code: 'ACCEPTED' });
     return respond(200, 'accepted', 'ACCEPTED', 'Your quote request has been received.');
