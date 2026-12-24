@@ -28,6 +28,9 @@ export interface RequestConsent {
 }
 
 export interface LeadResult {
+  scopeEmail?: 'accepted' | 'unconfirmed';
+  scope?: import('./bids').WalkScope;
+  proposal?: import('./proposal').Proposal;
   success: boolean;
   outcome: 'accepted' | 'rejected' | 'unknown';
   code: string;

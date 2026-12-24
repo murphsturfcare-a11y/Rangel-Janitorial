@@ -138,3 +138,6 @@ body:has(#cleaning-calculator[data-in-view="true"]) [data-mobile-quote] {
 .img-zoom:hover img {
   transform: scale(1.05);
 }
+
+@page { margin: 15mm; }
+body:has(#compare, #walkthrough) [data-mobile-quote] { display:none }

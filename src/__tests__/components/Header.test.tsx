@@ -24,7 +24,8 @@ describe('Header', () => {
     render(<Header />);
     const ctaLinks = screen.getAllByText('Get Free Quote');
     expect(ctaLinks.length).toBeGreaterThanOrEqual(1);
-    expect(ctaLinks[0]).toHaveAttribute('href', '/locations');
+    expect(ctaLinks[0]).toHaveAttribute('href', '/commercial-cleaning-quote');
+    expect(screen.getAllByText('Cost Calculator')[0]).toHaveAttribute('href','/cleaning-calculator');
   });
 
   it('renders mobile menu toggle button with aria-label "Open menu"', () => {

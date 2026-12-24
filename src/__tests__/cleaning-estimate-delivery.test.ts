@@ -247,3 +247,119 @@ describe('calculator lead delivery', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Rangel proposals', () => {
+  it.each([
+    ['Office','Conference Rooms'],['Industrial','Plant Offices'],['Restaurant','Bar'],['Dealership','Showroom'],
+    ['School','Classrooms'],['Retail','Loading Dock'],['Church','Sanctuary Areas'],['Medical / Dental','Patient/Exam Areas'],
+  ])('returns %s tasks only after a receipt', async (facility,room) => {
+    const base = ['Office','Industrial','Restaurant','Dealership'].includes(facility);
+    const data = await (await lead(request({...valid,cleaningEstimate:{...estimate,...(base ? {industry:facility} : {facility}), monthly:0, rooms:[]}}))).json();
+    expect(data.proposal.rooms.map((r:{room:string}) => r.room)).toContain(room);
+    expect(data.proposal.monthly).toBeGreaterThan(0);
+    expect(data.proposal.days).toBe(5);
+    expect(data.proposal.officeBenchmark).toBe(!base);
+    expect(JSON.stringify(data)).not.toContain('example.test');
+    expect(customField(messageFieldId)).toContain('on-site walkthrough');
+  });
+  it('does not mirror an uncertain receipt or expose the scope', async () => {
+    settings.RANGEL_INTAKE_TOKEN = 'fixture';
+    fetchMock.mockResolvedValueOnce(Response.json({}));
+    const data = await (await lead(request(valid))).json();
+    expect(data.outcome).toBe('unknown');
+    expect(data.proposal).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it('keeps the CRM receipt on a portal failure and mirrors only the server price', async () => {
+    settings.RANGEL_INTAKE_TOKEN = 'fixture';
+    fetchMock.mockResolvedValueOnce(Response.json({contact:{id:'ok'}})).mockRejectedValueOnce(Error('offline'));
+    const data = await (await lead(request(valid))).json();
+    expect(data.proposal.monthly).toBe(3960);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toMatchObject({id:submissionId, proposal:data.proposal});
+    expect(console.error).toHaveBeenCalledWith('rangel_mirror_pending', {submissionId});
+  });
+  it('rejects a mismatched facility or service area', async () => {
+    expect((await lead(request({...valid,cleaningEstimate:{...estimate,industry:'Industrial',facility:'Church'}}))).status).toBe(400);
+    expect((await lead(request({...valid,sourcePage:'/locations/murrieta/riverside'}))).status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('Walkthrough without a floor plan',()=>{
+  const direct={...valid,cleaningEstimate:undefined,cleaningEstimateVersion:undefined,requestType:'walkthrough',
+    sourcePage:'/compare-cleaning-bids',entryDomain:'worryfreecommercialcleaning.com',bidDeadline:'2027-03-01',
+    scopeRequest:{facility:'Office',questions:[1]},bidA:'do not relay'};
+  it('sends only selected topics, releases scope after receipt and never fabricates pricing',async()=>{
+    settings.RANGEL_INTAKE_TOKEN='fixture';
+    fetchMock.mockResolvedValueOnce(Response.json({contact:{id:'ok'}})).mockResolvedValueOnce(Response.json({id:submissionId}));
+    const response=await (await lead(request(direct))).json();
+    expect(response.proposal).toBeUndefined();
+    expect(response.scope.rooms.length).toBe(6);
+    const row=JSON.parse(String(fetchMock.mock.calls[1][1]?.body));
+    expect(row.scope).toEqual(response.scope);
+    expect(row.context).toMatchObject({deadline:direct.bidDeadline,domain:direct.entryDomain,questions:[expect.stringContaining('corners and edges')]});
+    expect(customField(messageFieldId)).toContain('2027-03-01');
+    expect(customField(messageFieldId)).not.toContain('refrigerator');
+    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain('do not relay');
+  });
+  it('rejects fabricated schedules and invalid deadlines before delivery',async()=>{
+    for (const bad of [{requestType:'quote'},{sourcePage:'/locations/sacramento'},{scopeRequest:{facility:'Other',questions:[]}},{scopeRequest:{facility:'School',questions:[1,1]}},{bidDeadline:'2027-02-29'},{cleaningEstimate:estimate}]) {
+      expect((await lead(request({...direct,...bad}))).status).toBe(400);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it('withholds the unpriced scope on an uncertain CRM response',async()=>{
+    fetchMock.mockResolvedValueOnce(Response.json({}));
+    const result=await (await lead(request(direct))).json();
+    expect(result.scope).toBeUndefined();
+    expect(result.outcome).toBe('unknown');
+  });
+});
+
+const locks=vi.hoisted(()=>new Map<string,string>());
+vi.mock('@netlify/blobs',()=>({getStore:()=>({
+  get: async (key:string)=>locks.get(key),
+  set: async (key:string,value:string,options?:{onlyIfNew?:boolean})=>{
+    if (options?.onlyIfNew && locks.has(key)) return {modified:false};
+    locks.set(key,value);
+    return {modified:true};
+  },
+})}));
+
+describe('requested fixed scope',()=>{
+  const body = {...valid,scopeEmail:true,sourcePage:'/cleaning-calculator',attribution:{source:'listkit',medium:'email',campaign:'offices'}};
+  const contact = {id:'example',email:valid.email,dnd:false};
+  beforeEach(()=>locks.clear());
+  it('preserves five days in the office record, sends the three-day example once and tags the source',async()=>{
+    fetchMock.mockResolvedValueOnce(Response.json({contact})).mockResolvedValueOnce(Response.json({messageId:'sent'}));
+    const result=await (await lead(request(body))).json();
+    expect(result.scopeEmail).toBe('accepted');
+    expect(upstreamPayload().source).toContain('ListKit email');
+    expect(result.proposal.days).toBe(5);
+    expect(fetchMock.mock.calls[1][0]).toBe('https://services.leadconnectorhq.com/conversations/messages');
+    const mail=JSON.parse(String(fetchMock.mock.calls[1][1]?.body));
+    expect(mail.html).toContain('3 visits per week · $1,268 per month');
+    expect(mail.html).not.toMatch(/Jamie|jamie@|10,000|5 visits|\{\{/);
+    for(const room of result.proposal.rooms) expect(mail.html).toContain(room.room.replaceAll('&','&amp;'));
+    fetchMock.mockResolvedValueOnce(Response.json({contact}));
+    await lead(request({...body,cleaningEstimate:{...estimate,daysPerWeek:2}}));
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+  it.each([{...contact,dnd:true},{...contact,dndSettings:{Email:{status:'active'}}},{...contact,email:'different@example.test'}])('respects contact restrictions',async blocked=>{
+    fetchMock.mockResolvedValueOnce(Response.json({contact:blocked}));
+    expect(await (await lead(request(body))).json()).toMatchObject({success:true,scopeEmail:'unconfirmed'});
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it('keeps the printable copy and never retries a failed email',async()=>{
+    fetchMock.mockResolvedValueOnce(Response.json({contact})).mockResolvedValueOnce(new Response(null,{status:403}));
+    const data=await (await lead(request(body))).json();
+    expect(data).toMatchObject({success:true,scopeEmail:'unconfirmed'});
+    expect(data.proposal.rooms.length).toBeGreaterThan(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+  it.each(['Medical / Dental','Church','Industrial'])('omits contradictory terms for %s',async facility=>{
+    const {scopeMessage}=await import('../../netlify/lib/scope-mail');
+    expect(scopeMessage(facility).html).not.toMatch(/\$[0-9]|visits per week/);
+  });
+});

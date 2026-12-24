@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Building2, CalendarCheck2, CalendarDays, CalendarRange, CalendarSync, Check, CheckCircle, ChevronRight, CircleHelp, Dumbbell, Ellipsis, GraduationCap, House, Landmark, Loader2, Mail, Pencil, Phone, Repeat2, Sparkles, Stethoscope, Store, Trees, Warehouse, type LucideIcon } from 'lucide-react';
 import wizardStyles from '@/components/quote/QuoteWizard.module.css';
 import regions from '@/data/regions.json';
+import { entryDomain, type ScopeRequest, type WalkScope } from '@/lib/bids';
+import ProposalSheet from '../calculator/ProposalSheet';
 import { facilityOptions, frequencyOptions, referralOptions, leadLimits, REQUEST_FOLLOWUP_NOTICE_VERSION, type FormPlacement, type LeadResult } from '@/lib/leads';
 import { hasAdsConsent } from '@/lib/analytics/gtag';
 import { captureAdAttribution } from '@/lib/analytics/ad-attribution';
@@ -37,6 +39,7 @@ interface LeadFormProps {
   sourcePage?: string;
   variant?: 'standard' | 'compact' | 'wizard';
   requestType?: 'quote' | 'walkthrough';
+  scopeRequest?: ScopeRequest;
   cleaningEstimate?: CleaningEstimateInput;
   cleaningEstimateVersion?: string;
   onSubmissionLockedChange?: (locked: boolean) => void;
@@ -65,13 +68,14 @@ function focusVisibleWizardElement(element: HTMLElement | null): void {
   if (!dialog || dialog.open) element.focus();
 }
 
-export default function LeadForm({ ref, regionSlug, location, formPlacement = 'hero', sourcePage, variant = 'standard', requestType = 'quote', cleaningEstimate, cleaningEstimateVersion, onSubmissionLockedChange }: LeadFormProps) {
+export default function LeadForm({ ref, regionSlug, location, formPlacement = 'hero', sourcePage, variant = 'standard', requestType = 'quote', scopeRequest, cleaningEstimate, cleaningEstimateVersion, onSubmissionLockedChange }: LeadFormProps) {
   const instanceId = useId();
   const id = (field: string) => instanceId + '-' + field;
   const region = regions.find(region => region.slug === regionSlug || (!regionSlug && region.city === location));
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'unknown'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [retryAllowed, setRetryAllowed] = useState(true);
+  const [sheet, setSheet] = useState<{proposal: NonNullable<LeadResult['proposal']> | WalkScope; name: string; scopeEmail?: LeadResult['scopeEmail']} | null>(null);
   const [reference, setReference] = useState('');
   const isWizard = variant === 'wizard';
   const isWalkthrough = requestType === 'walkthrough';
@@ -154,6 +158,7 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
     }
     begin();
     const submissionId = attemptId.current!;
+    const domain=entryDomain(new URLSearchParams(window.location.search).get('src_domain'));
     const payload = {
       submissionId,
       requestType,
@@ -177,7 +182,10 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
       frequency: data.get('frequency'),
       referralSource: data.get('referralSource'),
       message: data.get('message'),
-      ...(cleaningEstimate ? { cleaningEstimate, cleaningEstimateVersion } : {}),
+      ...(scopeRequest ? { scopeRequest } : {}),
+      ...(data.get('bidDeadline') ? {bidDeadline:data.get('bidDeadline')} : {}),
+      ...(domain ? {entryDomain:domain} : {}),
+      ...(cleaningEstimate ? { cleaningEstimate, cleaningEstimateVersion, scopeEmail: true } : {}),
     };
     inFlight.current = true;
     setStatus('loading');
@@ -199,6 +207,12 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
       }
       const result: Partial<LeadResult> | null = await response.json();
       if (response.ok && result?.success === true && result.outcome === 'accepted' && result.submissionId === submissionId) {
+        if (scopeRequest && result.scope?.rooms?.length) {
+          setSheet({proposal: result.scope, name:String(payload.firstName)+' '+String(payload.lastName)});
+        }
+        if (cleaningEstimate && result.proposal?.rooms?.length) {
+          setSheet({proposal: result.proposal, scopeEmail:result.scopeEmail, name: String(payload.firstName) + ' ' + String(payload.lastName)});
+        }
         setStatus('success');
         emit('rangel:lead-accepted', submissionId);
       } else if (result?.success === false && result.outcome === 'rejected' && typeof result.message === 'string' && result.message.length <= 300) {
@@ -215,6 +229,9 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
     }
   }
 
+  if (status === 'success' && sheet && region) {
+    return <ProposalSheet {...sheet} phone={region.phone} phoneHref={region.phoneHref} reference={reference} />;
+  }
   if (status === 'success') {
     return (
       <div ref={successRef} role="status" aria-live="polite" tabIndex={isWizard ? -1 : undefined} className="flex flex-col items-center justify-center py-12 px-6 text-center">
@@ -249,10 +266,10 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
         </div>
       </>}
       <h3 id={id('heading')} ref={isWizard ? questionRef : undefined} data-wizard-heading={isWizard ? '' : undefined} tabIndex={isWizard ? -1 : undefined} className={isWizard ? wizardStyles.question : 'text-lg font-bold text-charcoal font-heading text-center mb-1'}>
-        {cleaningEstimate ? 'Send your estimate to Rangel' : isWizard ? wizardStep === 1 ? 'What type of facility needs cleaning?' : wizardStep === 2 ? 'How often do you need cleaning?' : isWalkthrough ? 'How can we arrange your walkthrough?' : 'Where can we send your quote?' : 'Get Your Free Quote'}
+        {scopeRequest ? 'Request your walkthrough' : cleaningEstimate ? 'Where should we email your sample?' : isWizard ? wizardStep === 1 ? 'What type of facility needs cleaning?' : wizardStep === 2 ? 'How often do you need cleaning?' : isWalkthrough ? 'How can we arrange your walkthrough?' : 'Where can we send your quote?' : 'Get Your Free Quote'}
       </h3>
       <p className={isWizard ? wizardStyles.helper : 'text-charcoal-light font-body text-xs text-center mb-4'}>
-        {cleaningEstimate ? 'Our team will review your estimate and contact you to confirm the details.' : isWizard ? wizardStep === 3 ? isWalkthrough ? 'Our team will contact you to confirm a time. No appointment is booked yet.' : 'Our team will contact you to talk through your cleaning needs.' : wizardStep === 2 ? 'Choose a schedule, or let us help you decide. Tap to continue.' : 'Choose the closest match. One tap takes you to the next step.' : "Tell us about your facility and we'll provide a custom estimate."}
+        {scopeRequest ? 'Your printable room checklist opens after your request. We’ll confirm a time and measure the space with you.' : cleaningEstimate ? 'You’ll also see a printable copy here. This is an example for your type of building. Final pricing requires a walkthrough.' : isWizard ? wizardStep === 3 ? isWalkthrough ? 'Our team will contact you to confirm a time. No appointment is booked yet.' : 'Our team will contact you to talk through your cleaning needs.' : wizardStep === 2 ? 'Choose a schedule, or let us help you decide. Tap to continue.' : 'Choose the closest match. One tap takes you to the next step.' : "Tell us about your facility and we'll provide a custom estimate."}
       </p>
 
       {isWizard && <>
@@ -277,7 +294,7 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
           <button type="button" aria-label={`Change facility type: Your facility, ${selectedFacility}`} disabled={navigationLocked} onClick={() => setWizardStep(1)}><Building2 size={18} aria-hidden="true" /><span><span className={wizardStyles.summaryLabel}>Your facility</span>{selectedFacility}</span><Pencil size={14} aria-hidden="true" /></button>
           <button type="button" aria-label={`Change cleaning frequency: Your schedule, ${selectedFrequency}`} disabled={navigationLocked} onClick={() => setWizardStep(2)}><CalendarDays size={18} aria-hidden="true" /><span><span className={wizardStyles.summaryLabel}>Your schedule</span>{selectedFrequency}</span><Pencil size={14} aria-hidden="true" /></button>
         </div>}
-        {wizardStep < 3 && <p className={wizardStyles.reassurance}><CheckCircle size={15} aria-hidden="true" />{isWalkthrough ? 'Free 20-minute walkthrough. No obligation.' : 'Free quote. No obligation to book.'}</p>}
+        {wizardStep < 3 && <p className={wizardStyles.reassurance}><CheckCircle size={15} aria-hidden="true" />{isWalkthrough ? 'Free on-site walkthrough. No obligation.' : 'Free quote. No obligation to book.'}</p>}
       </>}
 
       {/* Honeypot — hidden from humans, bots fill it */}
@@ -287,7 +304,7 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
       </div>
 
       {/* Keep contact fields mounted so Back and dialog close/reopen preserve entered details. */}
-      <fieldset hidden={isWizard && wizardStep !== 3} disabled={(isWizard && wizardStep !== 3) || (!!cleaningEstimate && navigationLocked)} aria-label={isWizard ? 'Contact details' : undefined} className="min-w-0 space-y-4 border-0 p-0">
+      <fieldset hidden={isWizard && wizardStep !== 3} disabled={(isWizard && wizardStep !== 3) || (!!(cleaningEstimate || scopeRequest) && navigationLocked)} aria-label={isWizard ? 'Contact details' : undefined} className="min-w-0 space-y-4 border-0 p-0">
       {/* Name row */}
       <div className={isWizard ? wizardStyles.nameRow : 'grid grid-cols-2 gap-3'}>
         <div>
@@ -357,7 +374,7 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
       </div>
 
       {/* Facility + Frequency row */}
-      {!isWizard && !cleaningEstimate && <div className="grid grid-cols-2 gap-3">
+      {!isWizard && !cleaningEstimate && !scopeRequest && <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor={id('facilityType')} className="block text-xs font-semibold text-charcoal font-body mb-1">
             Type of Facility
@@ -407,6 +424,10 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
         </select>
       </div>}
 
+      {(scopeRequest || cleaningEstimate) && <label className="block text-sm font-semibold text-charcoal">
+        Bid deadline (optional)
+        <input type="date" name="bidDeadline" min="2000-01-01" max="2099-12-31" className="block mt-1 w-full min-w-0 rounded-lg border border-gray-300 p-2.5 text-base bg-white" />
+      </label>}
       {/* Message */}
       <div>
         <label htmlFor={id('message')} className="block text-xs font-semibold text-charcoal font-body mb-1">
@@ -458,7 +479,7 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
           </>
         ) : (
           <>
-            {cleaningEstimate ? 'Send estimate request' : isWalkthrough ? 'Request my free walkthrough' : isWizard ? 'Send quote request' : 'Get Your Free Quote'}
+            {cleaningEstimate ? 'Email my sample scope' : isWalkthrough ? 'Request my free walkthrough' : isWizard ? 'Send quote request' : 'Get Your Free Quote'}
             <ArrowRight className="w-4 h-4" />
           </>
         )}

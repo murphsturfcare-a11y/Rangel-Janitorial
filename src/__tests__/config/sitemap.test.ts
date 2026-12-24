@@ -6,7 +6,7 @@ import { BLOG_SLUGS, BLOG_PAGE_COUNT, getBlogPagePath } from '@/content/blog-ind
 
 describe('canonical sitemap', () => {
   it('includes every retained route exactly once, including city and blog archive pages', () => {
-    const expected = [SITE_URL, ...['services', 'locations', 'blog', 'privacy-policy', 'terms-of-service'].map((path) => `${SITE_URL}/${path}`), ...SERVICE_SLUGS.map((slug) => `${SITE_URL}/services/${slug}`), ...regions.flatMap((region) => [`${SITE_URL}/locations/${region.slug}`, ...region.cities.map((city) => `${SITE_URL}/locations/${region.slug}/${city.slug}`)]), ...BLOG_SLUGS.map((slug) => `${SITE_URL}/blog/${slug}`), ...Array.from({ length: BLOG_PAGE_COUNT - 1 }, (_, i) => `${SITE_URL}${getBlogPagePath(i + 2)}`)];
+    const expected = [SITE_URL, ...['cleaning-calculator', 'commercial-cleaning-quote', 'compare-cleaning-bids', 'services', 'locations', 'blog', 'privacy-policy', 'terms-of-service'].map((path) => `${SITE_URL}/${path}`), ...SERVICE_SLUGS.map((slug) => `${SITE_URL}/services/${slug}`), ...regions.flatMap((region) => [`${SITE_URL}/locations/${region.slug}`, ...region.cities.map((city) => `${SITE_URL}/locations/${region.slug}/${city.slug}`)]), ...BLOG_SLUGS.map((slug) => `${SITE_URL}/blog/${slug}`), ...Array.from({ length: BLOG_PAGE_COUNT - 1 }, (_, i) => `${SITE_URL}${getBlogPagePath(i + 2)}`)];
     const actual = sitemap().map((entry) => entry.url);
     expect(actual.sort()).toEqual(expected.sort());
     expect(new Set(actual).size).toBe(actual.length);

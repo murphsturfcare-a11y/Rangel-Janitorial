@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: QuotePageProps): Promise<Meta
   return {
     ...generatePageMetadata(
       `Commercial Cleaning in ${region.city} | Free Walkthrough`,
-      `Accountable commercial cleaning for professional facilities in ${region.name}. Request a free 20-minute walkthrough or call ${region.phone}.`,
+      `Accountable commercial cleaning for professional facilities in ${region.name}. Request a free on-site walkthrough or call ${region.phone}.`,
       `/quote/${region.slug}`,
     ),
     robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
@@ -65,7 +65,7 @@ const cleaningScope = [
 ];
 
 function WalkthroughButton() {
-  return <QuoteWizardButton className={styles.primaryButton}>Book your free walkthrough today <ArrowRight size={18} aria-hidden="true" /></QuoteWizardButton>;
+  return <QuoteWizardButton className={styles.primaryButton}>Request a free walkthrough <ArrowRight size={18} aria-hidden="true" /></QuoteWizardButton>;
 }
 
 export default async function QuotePage({ params }: QuotePageProps) {
@@ -73,7 +73,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
   const faqs = [
     {
       question: 'What happens during the free walkthrough?',
-      answer: 'We discuss your facility, the areas that need attention and your preferred cleaning schedule. The walkthrough takes 20 minutes and carries no obligation. Your facility size, scope and cleaning frequency help determine your quote.',
+      answer: 'We discuss your facility, the areas that need attention and your preferred cleaning schedule. We confirm a time with you before the visit. There is no obligation. Your facility size, scope and cleaning frequency help determine your quote.',
     },
     {
       question: `Do you serve businesses outside ${region.city}?`,
@@ -114,7 +114,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
                 <WalkthroughButton />
                 <a href="#cleaning-calculator" className={styles.calculatorLink}>Estimate your cleaning cost <ArrowRight size={16} aria-hidden="true" /></a>
                 <ul className={styles.assurance} aria-label="Your walkthrough offer">
-                  <li><Clock3 size={15} aria-hidden="true" />Free 20-minute walkthrough</li>
+                  <li><Clock3 size={15} aria-hidden="true" />Free on-site walkthrough</li>
                   <li><Check size={15} aria-hidden="true" />No obligation</li>
                   <li><MessageCircle size={15} aria-hidden="true" />Response same business day</li>
                 </ul>
@@ -186,7 +186,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
 
           <section aria-labelledby="final-title" className={styles.finalCta}>
             <div className={`${styles.container} ${styles.finalInner}`}>
-              <div><p className={styles.eyebrow}>Commercial cleaning in {region.city}</p><h2 id="final-title">Book your free walkthrough today.</h2><p>Free 20-minute walkthrough · No obligation · Response same business day</p></div>
+              <div><p className={styles.eyebrow}>Commercial cleaning in {region.city}</p><h2 id="final-title">Request a free walkthrough.</h2><p>Free on-site walkthrough · No obligation · We’ll confirm your time</p></div>
               <WalkthroughButton />
             </div>
           </section>

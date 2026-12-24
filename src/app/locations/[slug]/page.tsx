@@ -1,3 +1,4 @@
+import {LocalScope} from '@/components/calculator/LocalScope';
 import regions from '@/data/regions.json';
 import business from '@/data/business.json';
 import { generatePageMetadata } from '@/lib/seo/metadata';
@@ -264,7 +265,7 @@ const localFocus: Record<string, LocalFocus> = {
     title: 'Sacramento Commercial Cleaning for Small Businesses',
     heading: 'Commercial Cleaning',
     subheading:
-      'For small offices, retail shops and the local businesses that keep Sacramento moving. Get a cleaning plan built around your space and schedule.',
+      'Compare weekly and nightly cleaning for your Sacramento office or shop. Choose which floors, restrooms and shared areas need attention, then review your quote with our local team.',
     serviceDescription:
       'Commercial cleaning for small offices, retail spaces and local businesses in Sacramento, with scope and schedules tailored to the space.',
     faqs: sacramentoFaqs,
@@ -353,7 +354,7 @@ const locationData: Record<string, LocationData> = {
     ],
     metaTitle: "Professional Janitorial Services in Sacramento, CA | Rangel Janitorial",
     metaDescription:
-      'Commercial cleaning for Sacramento offices, retail shops and local businesses. Discuss your space, scope and schedule with Rangel Janitorial. Get a free quote.',
+      'Compare weekly and nightly cleaning costs for a Sacramento office or shop. Get a room checklist and arrange a free walkthrough to confirm your quote.',
     serviceAreaDescription:
       'Serving the greater Sacramento metro including Downtown Sacramento, Midtown Sacramento, Roseville, Folsom, Rancho Cordova, Citrus Heights, and West Sacramento.',
     climateNote:
@@ -393,7 +394,7 @@ const locationData: Record<string, LocationData> = {
     ],
     metaTitle: "Professional Janitorial Services in Murrieta & Inland Empire | Rangel Janitorial",
     metaDescription:
-      "Rangel Janitorial serves the Inland Empire with professional janitorial and commercial cleaning. Murrieta, Temecula, Menifee & beyond. Licensed & insured. Get a free quote today.",
+      "Estimate cleaning costs for your Murrieta office, dealership or warehouse. Compare visit schedules, then book a free walkthrough with our local team.",
     serviceAreaDescription:
       'Serving the entire Inland Empire from Temecula and French Valley through Menifee, Lake Elsinore, Hemet, Perris, Wildomar, Canyon Lake, and Winchester.',
     climateNote:
@@ -460,7 +461,7 @@ export async function generateMetadata({
     return { title: 'Location Not Found' };
   }
   const title = localFocus[slug]?.title
-    ?? `${regions.find((region) => region.slug === slug)!.name} Commercial Cleaning`;
+    ?? (slug === 'murrieta' ? 'Murrieta Commercial Cleaning Services & Quotes' : `${regions.find((region) => region.slug === slug)!.name} Commercial Cleaning`);
   return generatePageMetadata(title, location.metaDescription, `/locations/${slug}`);
 }
 
@@ -597,7 +598,7 @@ export default async function LocationPage({
                 </span>
               </h1>
               <p className="text-lg sm:text-xl text-white/80 font-body mb-8">
-                {focus ? focus.subheading : 'Reliable Commercial Cleaning You Can Count On'}
+                {focus ? focus.subheading : 'Compare cleaning schedules for your office, showroom or warehouse in Murrieta, Temecula or Menifee. We’ll walk the rooms with you and confirm the price before service begins.'}
               </p>
               <div className="flex flex-wrap items-center gap-4">
                 <a
@@ -619,6 +620,11 @@ export default async function LocationPage({
                   </a>
                 )}
               </div>
+              {(slug === 'murrieta' || isSacramento) && (
+                <Link href={`/quote/${slug}#cleaning-calculator`} className="inline-block mt-5 py-2 text-cream underline underline-offset-4 font-semibold">
+                  Estimate monthly cleaning costs in {location.city}
+                </Link>
+              )}
               {isSacramento && (
                 <dl className="mt-6 space-y-2 text-white/80 font-body text-sm leading-relaxed" aria-label="Sacramento contact and cleaning hours">
                   <div>
@@ -643,6 +649,7 @@ export default async function LocationPage({
         </div>
       </section>
 
+      <LocalScope area={slug}/>
       {focus && (
         <section aria-labelledby={focus.introId} className="py-14 sm:py-20 bg-cream">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

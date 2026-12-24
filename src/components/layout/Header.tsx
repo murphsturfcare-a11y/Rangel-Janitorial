@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { ToolLink } from '../calculator/Paths';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -76,9 +77,9 @@ export default function Header() {
             Services
           </Link>
 
-          <Link href="/#cleaning-calculator" className={linkClass}>
+          <ToolLink href="/cleaning-calculator" className={linkClass}>
             Cost Calculator
-          </Link>
+          </ToolLink>
 
           <Link href="/locations" className={linkClass}>
             Locations
@@ -90,12 +91,12 @@ export default function Header() {
         </div>
 
         {/* ---- Desktop CTA ---- */}
-        <Link
-          href="/locations"
-          className="hidden lg:inline-flex bg-sage text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-forest transition-colors duration-200"
+        <ToolLink
+          href="/commercial-cleaning-quote"
+          className="hidden lg:inline-flex bg-forest text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-forest-dark transition-colors duration-200"
         >
           Get Free Quote
-        </Link>
+        </ToolLink>
 
         {/* ---- Mobile hamburger ---- */}
         <button
@@ -200,16 +201,16 @@ export default function Header() {
                   Blog
                 </Link>
 
-                <Link href="/#cleaning-calculator" onClick={closeDrawer} className="block py-3 font-body text-base font-medium text-charcoal transition-colors hover:text-forest">Cost Calculator</Link>
+                <ToolLink href="/cleaning-calculator" onClick={closeDrawer} className="block py-3 font-body text-base font-medium text-charcoal transition-colors hover:text-forest">Cost Calculator</ToolLink>
 
                 {/* CTA */}
-                <Link
-                  href="/locations"
+                <ToolLink
+                  href="/commercial-cleaning-quote"
                   onClick={closeDrawer}
-                  className="mt-6 block text-center bg-sage text-white px-5 py-3 rounded-lg font-semibold hover:bg-forest transition-colors duration-200"
+                  className="mt-6 block text-center bg-forest text-white px-5 py-3 rounded-lg font-semibold hover:bg-forest-dark transition-colors duration-200"
                 >
                   Get Free Quote
-                </Link>
+                </ToolLink>
               </div>
             </motion.div>
           </>

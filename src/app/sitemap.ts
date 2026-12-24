@@ -6,7 +6,7 @@ import { BLOG_SUMMARIES, BLOG_PAGE_COUNT, getBlogPagePath } from '@/content/blog
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ['/', '/services', '/locations', '/blog', '/privacy-policy', '/terms-of-service',
+  const paths = ['/', '/cleaning-calculator', '/commercial-cleaning-quote', '/compare-cleaning-bids', '/services', '/locations', '/blog', '/privacy-policy', '/terms-of-service',
     ...SERVICE_SLUGS.map((slug) => `/services/${slug}`),
     ...regions.flatMap((region) => [`/locations/${region.slug}`, ...region.cities.map((city) => `/locations/${region.slug}/${city.slug}`)]),
     ...Array.from({length: BLOG_PAGE_COUNT - 1}, (_, index) => getBlogPagePath(index + 2)),

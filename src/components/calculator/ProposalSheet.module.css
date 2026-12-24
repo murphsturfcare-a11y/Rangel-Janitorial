@@ -1,0 +1,29 @@
+.sheet { color:#192f23; font-size:14px; line-height:1.55; scroll-margin-top:120px; overflow-wrap:anywhere; text-align:left }
+.sheet .top,.sheet li,.actions,.actions>* { display:flex; justify-content:space-between; align-items:center; gap:12px }
+.top {font-weight:700;color:#326237;border-bottom:2px solid;padding-bottom:12px}
+.top span,.sheet li b {font-size:12px; white-space:nowrap;}
+.sheet h3,.sheet h4 {font-size:25px;line-height:1.2;font-weight:750;margin-top:25px;letter-spacing:-.03em}
+.sheet p {margin-top:8px}
+.amount {background:#eff6ea;padding:18px;margin:18px 0;border-left:4px solid #427539}
+.amount strong {font-size:26px;line-height:1.3}
+.amount small {font-size:14px;font-weight:500}
+.sheet .actions {justify-content:flex-start;flex-wrap:wrap;margin:20px 0}
+.actions>* {font-size:14px;min-height:44px;cursor:pointer;font-weight:650}
+.actions button {background:#2d5016;color:white;border-radius:6px;padding:10px 16px}
+.sheet a {color:#2d5016;text-decoration:underline;text-underline-offset:3px}
+.sheet h5 {font-size:17px;font-weight:700;padding:16px 0 4px}
+.sheet li {padding:6px 0;border-top:1px solid #dce6da}
+@media print {
+  :global(body:not([data-print-bids])):has(.sheet) :global(*):not(:has(.sheet),.sheet,.sheet *) {display:none!important}
+  :global(body:not([data-print-bids])):has(.sheet) :global(*):has(.sheet) {display:block!important; width:100%!important; max-width:none!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; border:none!important; box-shadow:none!important; transform:none!important; opacity:1!important}
+  .sheet .actions,.sheet .delivery {display:none!important}
+  .sheet {font:10pt/1.28 Arial,sans-serif}
+  .sheet li {padding:3px 0;break-inside:avoid}
+  .sheet section {break-inside:avoid}
+  .sheet h5 {break-after:avoid;font-size:12pt}
+}
+
+.sheet li select {width:102px;flex:none;padding:7px 4px;border:1px solid #698663;border-radius:6px;background:white;color:#183b21}
+.sheet li span {flex:1;min-width:0}
+@media(max-width:530px){.sheet li{flex-wrap:wrap}.sheet li span{flex-basis:100%}}
+@media print{.sheet li select{appearance:none;border:0;padding:0;text-align:right;font:inherit}}

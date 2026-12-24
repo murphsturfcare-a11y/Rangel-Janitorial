@@ -123,7 +123,7 @@ export default function Hero() {
             }}
           >
             <Link
-              href="/locations"
+              href="/commercial-cleaning-quote"
               className="inline-block bg-sage text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-sage-light transition"
             >
               Get Your Free Quote
