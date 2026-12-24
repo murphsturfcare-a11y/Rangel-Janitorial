@@ -1,0 +1,990 @@
+{
+  "Industrial": [
+    {
+      "room": "Entrances",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean both sides of door glass and wipe frames", "Routine"],
+        ["Spot clean entrance glass", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Lobbies",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Conference Rooms",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Front Offices",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot clean carpet, i.e. spills", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Plant Offices",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Hallways",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean and polish drinking fountains", "Routine"]
+      ]
+    },
+    {
+      "room": "Training Rooms",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Plant Lunchroom",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean vending machines, walls and light switches", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Damp wipe all lunchroom tables", "Routine"],
+        ["Damp wipe eating area chairs", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Clean sinks", "Routine"],
+        ["Clean coffee machine/station", "Routine"],
+        ["Vacuum walk-off mats", "Routine"],
+        ["Damp clean interior and exterior of microwave", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Clean refrigerator, empty contents if requested", "Monthly"]
+      ]
+    },
+    {
+      "room": "Locker Rooms",
+      "tasks": [
+        ["Wipe clean fronts and tops of lockers", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean and disinfect showers", "Routine"]
+      ]
+    },
+    {
+      "room": "Restrooms",
+      "tasks": [
+        ["Empty trash", "Routine"],
+        ["Refill supply dispensers", "Routine"],
+        ["Clean and disinfect restroom fixtures", "Routine"],
+        ["Clean mirrors, counters, partitions and chrome", "Routine"],
+        ["Sweep and mop floor", "Routine"]
+      ]
+    },
+    {
+      "room": "Front Lunchroom",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean vending machines, walls and light switches", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Damp wipe all lunchroom tables", "Routine"],
+        ["Damp wipe eating area chairs", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Clean sinks", "Routine"],
+        ["Clean coffee machine/station", "Routine"],
+        ["Vacuum walk-off mats", "Routine"],
+        ["Damp clean interior and exterior of microwave", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Clean refrigerator, empty contents if requested", "Monthly"]
+      ]
+    }
+  ],
+  "Restaurant": [
+    {
+      "room": "Entrances",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Sweep hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Routine"],
+        ["Clean both sides of door glass and wipe frames", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Waiting Area",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Coat Room",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Bar",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Wipe front, sides and legs of appliances, dispensing machines and work tables", "Routine"],
+        ["Sweep hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Dining Areas",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Routine"],
+        ["Damp wipe eating area chairs", "Routine"],
+        ["Damp wipe all tables", "Routine"]
+      ]
+    },
+    {
+      "room": "Hallways",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean and polish drinking fountains", "Routine"]
+      ]
+    },
+    {
+      "room": "Restrooms",
+      "tasks": [
+        ["Empty trash", "Routine"],
+        ["Refill supply dispensers", "Routine"],
+        ["Clean and disinfect restroom fixtures", "Routine"],
+        ["Clean mirrors, counters, partitions and chrome", "Routine"],
+        ["Sweep and mop floor", "Routine"]
+      ]
+    },
+    {
+      "room": "Offices",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    }
+  ],
+  "Retail": [
+    {
+      "room": "Entrances",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Sweep hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Routine"],
+        ["Clean both sides of door glass and wipe frames", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Stockrooms",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Sales/Display Floor",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Monthly"]
+      ]
+    },
+    {
+      "room": "Employee Lounge/Breakroom",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean vending machines, walls and light switches", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Clean coffee machine/station", "Routine"],
+        ["Clean refrigerator, empty contents if requested", "Monthly"],
+        ["Clean sinks", "Routine"],
+        ["Damp clean interior and exterior of microwave", "Routine"],
+        ["Damp wipe all lunchroom tables", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Damp wipe eating area chairs", "Routine"]
+      ]
+    },
+    {
+      "room": "Restrooms",
+      "tasks": [
+        ["Empty trash", "Routine"],
+        ["Refill supply dispensers", "Routine"],
+        ["Clean and disinfect restroom fixtures", "Routine"],
+        ["Clean mirrors, counters, partitions and chrome", "Routine"],
+        ["Sweep and mop floor", "Routine"]
+      ]
+    },
+    {
+      "room": "Loading Dock",
+      "tasks": [
+        ["Sweep hard surface floors", "Routine"],
+        ["Empty and remove trash", "Routine"]
+      ]
+    },
+    {
+      "room": "Cashier/Checkout",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Offices",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    }
+  ],
+  "School": [
+    {
+      "room": "Entrances",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean both sides of door glass and wipe frames", "Routine"],
+        ["Spot clean entrance glass", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "School Hallways",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Auto scrub hard surface floor - 36 in. scrubber", "Routine"],
+        ["Clean and polish drinking fountains", "Routine"]
+      ]
+    },
+    {
+      "room": "Offices",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Meeting Rooms",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Classrooms",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Library",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Music Rooms",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Cafeteria",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean vending machines, walls and light switches", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Auto scrub hard surface floor - 36 in. scrubber", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Damp wipe all lunchroom tables", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Vacuum walk-off mats", "Routine"],
+        ["Damp wipe eating area chairs", "Routine"],
+        ["Damp clean interior and exterior of microwave", "Routine"]
+      ]
+    },
+    {
+      "room": "Kitchen",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Wipe front, sides and legs of appliances, dispensing machines and work tables", "Routine"],
+        ["Sweep hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Clean coffee machine/station", "Routine"],
+        ["Clean ice machine", "Routine"],
+        ["Clean sinks", "Routine"],
+        ["Damp clean interior and exterior of microwave", "Routine"],
+        ["Vacuum walk-off mats", "Routine"],
+        ["Clean food prep tables and counters", "Routine"],
+        ["Clean front and sides of refrigerator", "Routine"]
+      ]
+    },
+    {
+      "room": "Art Rooms",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean sinks", "Routine"]
+      ]
+    },
+    {
+      "room": "Staff Lounge",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean vending machines, walls and light switches", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Clean coffee machine/station", "Routine"],
+        ["Clean refrigerator, empty contents if requested", "Quarterly"],
+        ["Clean sinks", "Routine"],
+        ["Damp clean interior and exterior of microwave", "Routine"],
+        ["Damp wipe all lunchroom tables", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Damp wipe eating area chairs", "Routine"]
+      ]
+    },
+    {
+      "room": "Restrooms",
+      "tasks": [
+        ["Empty trash", "Routine"],
+        ["Refill supply dispensers", "Routine"],
+        ["Clean and disinfect restroom fixtures", "Routine"],
+        ["Clean mirrors, counters, partitions and chrome", "Routine"],
+        ["Sweep and mop floor", "Routine"]
+      ]
+    },
+    {
+      "room": "Locker Rooms",
+      "tasks": [
+        ["Wipe clean fronts and tops of lockers", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean and disinfect showers", "Routine"]
+      ]
+    },
+    {
+      "room": "Gym",
+      "tasks": [
+        ["Remove litter and dust bleachers", "Routine"],
+        ["Check for litter, spot dust bleachers", "Routine"],
+        ["Detail dust - high and low areas - gym area", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Clean and polish drinking fountains", "Routine"],
+        ["Empty and remove trash", "Routine"]
+      ]
+    }
+  ],
+  "Medical / Dental": [
+    {
+      "room": "Waiting Area",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Clean all ceiling vents", "Routine"]
+      ]
+    },
+    {
+      "room": "Reception/Nurses Stations",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot vacuum all carpet (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Patient/Exam Areas",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Fill paper towel and soap dispensers", "Routine"],
+        ["Clean sink - per instructions", "Routine"]
+      ]
+    },
+    {
+      "room": "Lab/Medical Areas",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Routine"],
+        ["Clean sink - per instructions", "Routine"]
+      ]
+    },
+    {
+      "room": "Offices",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Restrooms",
+      "tasks": [
+        ["Empty trash", "Routine"],
+        ["Refill supply dispensers", "Routine"],
+        ["Clean and disinfect restroom fixtures", "Routine"],
+        ["Clean mirrors, counters, partitions and chrome", "Routine"],
+        ["Sweep and mop floor", "Routine"]
+      ]
+    },
+    {
+      "room": "Lunch Rooms",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Spot vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Damp wipe all lunchroom tables", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Clean sinks", "Routine"]
+      ]
+    }
+  ],
+  "Church": [
+    {
+      "room": "Entrances",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean both sides of door glass and wipe frames", "Routine"],
+        ["Spot clean entrance glass", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Lobbies",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Sanctuary Areas",
+      "tasks": [
+        ["Detail dust - high and low areas - sanctuary", "Weekly"],
+        ["Spot clean all walls, light switches and doors", "Weekly"],
+        ["Spot clean pews, chairs, sills - other horizontal surfaces", "Weekly"],
+        ["Clean pews, chairs, sills and other horizontal surfaces", "Weekly"],
+        ["Dust mop hard surface floors", "Weekly"],
+        ["Spot mop stains and spills", "Weekly"],
+        ["Damp mop hard surface floors", "Weekly"]
+      ]
+    },
+    {
+      "room": "Meeting/Activity Areas",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Cry Room",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Choir Room",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Spot mop stains and spills", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Restrooms",
+      "tasks": [
+        ["Empty trash", "Routine"],
+        ["Refill supply dispensers", "Routine"],
+        ["Clean and disinfect restroom fixtures", "Routine"],
+        ["Clean mirrors, counters, partitions and chrome", "Routine"],
+        ["Sweep and mop floor", "Routine"]
+      ]
+    }
+  ],
+  "Office": [
+    {
+      "room": "Lobbies",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Conference Rooms",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Monthly"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Offices",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Hallways",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Clean and polish drinking fountains", "Routine"]
+      ]
+    },
+    {
+      "room": "Restrooms",
+      "tasks": [
+        ["Empty trash", "Routine"],
+        ["Refill supply dispensers", "Routine"],
+        ["Clean and disinfect restroom fixtures", "Routine"],
+        ["Clean mirrors, counters, partitions and chrome", "Routine"],
+        ["Sweep and mop floor", "Routine"]
+      ]
+    },
+    {
+      "room": "Lunch Rooms",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Damp wipe all lunchroom tables", "Routine"],
+        ["Damp wipe eating area chairs", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Clean sinks", "Routine"],
+        ["Clean coffee machine/station", "Routine"],
+        ["Vacuum walk-off mats", "Routine"],
+        ["Damp clean interior and exterior of microwave", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Clean refrigerator, empty contents if requested", "Quarterly"]
+      ]
+    }
+  ],
+  "Dealership": [
+    {
+      "room": "Showroom",
+      "tasks": [
+        ["Dust horizontal surfaces as directed - showroom", "Routine"],
+        ["Detail dust - high and low areas - showroom", "Routine"],
+        ["Damp wipe horizontal surfaces as directed - showroom", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean both sides of glass and wipe frames", "Routine"],
+        ["Vacuum walk-off mats", "Routine"],
+        ["Clean and disinfect water fountains", "Routine"]
+      ]
+    },
+    {
+      "room": "Waiting Area",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Clean all ceiling vents", "Monthly"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Offices",
+      "tasks": [
+        ["Dust all horizontal surfaces within normal reach", "Routine"],
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Clean and sanitize telephones", "Every other week"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Detail vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"]
+      ]
+    },
+    {
+      "room": "Service Writer Area",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Damp wipe horizontal surfaces", "Routine"],
+        ["Vacuum or brush upholstered furniture", "Routine"],
+        ["Empty and remove trash, replace liner if needed", "Routine"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"],
+        ["Clean all ceiling vents", "Monthly"],
+        ["Vacuum walk-off mats", "Routine"]
+      ]
+    },
+    {
+      "room": "Locker Rooms",
+      "tasks": [
+        ["Wipe clean fronts and tops of lockers", "Weekly"],
+        ["Dust mop hard surface floors", "Routine"],
+        ["Damp mop hard surface floors", "Routine"]
+      ]
+    },
+    {
+      "room": "Restrooms",
+      "tasks": [
+        ["Empty trash", "Routine"],
+        ["Refill supply dispensers", "Routine"],
+        ["Clean and disinfect restroom fixtures", "Routine"],
+        ["Clean mirrors, counters, partitions, walls and chrome", "Routine"],
+        ["Sweep and mop floor", "Routine"],
+        ["Clean ceiling vents", "Routine"]
+      ]
+    },
+    {
+      "room": "Lunch Rooms",
+      "tasks": [
+        ["Detail dust - high and low areas", "Routine"],
+        ["Spot clean all walls, light switches and doors", "Routine"],
+        ["Arrange furniture", "Routine"],
+        ["Spot clean carpet, i.e. spills (large spots may cost extra)", "Routine"],
+        ["Vacuum all carpet", "Routine"],
+        ["Detail vacuum - corners and edges", "Monthly"],
+        ["Damp wipe all lunchroom tables", "Routine"],
+        ["Damp wipe eating area chairs", "Routine"],
+        ["Damp wipe countertops", "Routine"],
+        ["Clean sinks", "Routine"],
+        ["Clean coffee machine/station", "Routine"],
+        ["Vacuum walk-off mats", "Routine"],
+        ["Damp clean interior and exterior of microwave", "Routine"],
+        ["Empty and remove trash", "Routine"],
+        ["Clean refrigerator, empty contents if requested", "Quarterly"]
+      ]
+    }
+  ]
+}

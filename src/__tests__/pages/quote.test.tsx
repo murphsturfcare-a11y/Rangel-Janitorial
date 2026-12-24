@@ -45,7 +45,7 @@ describe('regional paid quote pages', () => {
     const launchers = container.querySelectorAll('button[aria-haspopup="dialog"]');
     expect(launchers.length).toBeGreaterThanOrEqual(2);
     for (const launcher of launchers) expect(launcher).toHaveAttribute('aria-controls', container.querySelector('dialog')?.id);
-    expect(screen.getAllByRole('button', { name: 'Book your free walkthrough today' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Request a free walkthrough' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Office Building' })).toHaveAttribute('aria-haspopup', 'dialog');
     expect(screen.getByRole('button', { name: 'See all facility types' })).toHaveAttribute('aria-haspopup', 'dialog');
     expect(container.querySelectorAll('section[aria-labelledby="accountability-title"] dl > div')).toHaveLength(4);

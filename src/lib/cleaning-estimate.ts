@@ -1,3 +1,4 @@
+import { extraFacilities, type ExtraFacility } from './proposal';
 /** Client-safe choices, validation and public results. Pricing policy stays in Netlify functions. */
 export const CLEANING_INDUSTRIES = [
   { id: 'Office', label: 'Office' },
@@ -42,6 +43,7 @@ export type CleaningDaysPerWeek = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface CleaningEstimateInput {
   industry: CleaningIndustry;
+  facility?: ExtraFacility;
   daysPerWeek: CleaningDaysPerWeek;
   squareFootage: number;
   tasks: CleaningTaskId[];
@@ -80,6 +82,10 @@ export function normalizeCleaningEstimateInput(value: unknown): CleaningEstimate
   const industry = CLEANING_INDUSTRIES.find(choice => choice.id === record.industry);
   if (!industry) return { success: false, error: 'Please select a supported industry.' };
 
+  const facility = extraFacilities.find(f => f === record.facility);
+  if (record.facility !== undefined && (!facility || industry.id !== 'Office')) {
+    return { success: false, error: 'Please review the facility type and estimate.' };
+  }
   const daysPerWeek = record.daysPerWeek;
   if (typeof daysPerWeek !== 'number' || !Number.isInteger(daysPerWeek) || daysPerWeek < 1 || daysPerWeek > 7) {
     return { success: false, error: 'Please choose between 1 and 7 cleaning days per week.' };
@@ -105,6 +111,7 @@ export function normalizeCleaningEstimateInput(value: unknown): CleaningEstimate
     success: true,
     data: {
       industry: industry.id,
+      ...(facility ? { facility } : {}),
       daysPerWeek: daysPerWeek as CleaningDaysPerWeek,
       squareFootage,
       tasks: CLEANING_TASKS.filter(choice => tasks.includes(choice.id)).map(choice => choice.id),

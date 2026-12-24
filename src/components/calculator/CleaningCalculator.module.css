@@ -108,3 +108,7 @@
   .taskChoices { grid-template-columns: 1fr; }
   .total > span:first-child { font-size: 34px; }
 }
+.contact:has(article) {display:block;max-width:840px;margin-inline:auto}
+.contact:has(article) .contactIntro {display:none}
+.compare{margin-top:12px;font-size:14px;line-height:1.5}
+.compare button{cursor:pointer;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:4px}

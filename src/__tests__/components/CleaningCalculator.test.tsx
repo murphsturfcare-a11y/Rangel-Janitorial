@@ -71,17 +71,15 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('CleaningCalculator public estimate flow', () => {
-  it('waits for public totals and compares packages immediately without another request', async () => {
+  it('offers the standard plan and excludes duplicate mat charges while premium scopes await confirmation', async () => {
     render(<CleaningCalculator regionSlug="sacramento" sourcePage="/quote/sacramento" />);
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeDisabled();
-    expect(screen.getByRole('radio', { name: /Standard Clean/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeDisabled();
     expect(screen.queryByText('$3,960.00')).not.toBeInTheDocument();
     await ready();
-    expect(screen.getByRole('radio', { name: /Standard Clean/ })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /Standard Clean/ })).toHaveAccessibleName('Standard Clean $180.00 per visit');
-    expect(screen.getByRole('radio', { name: /Detailed Clean/ })).toHaveAccessibleName('Detailed Clean $200.00 per visit');
-    fireEvent.click(screen.getByRole('radio', { name: /Platinum Clean/ }));
-    expect(screen.getByText('$4,840.00')).toBeInTheDocument();
+    expect(screen.getByText(/Standard Clean/)).toBeInTheDocument();
+    expect(screen.getByText(/180.00 per visit/)).toBeInTheDocument();
+    expect(screen.queryByText(/Detailed Clean|Platinum Clean|Vacuum Walk-Off Mats/)).toBeNull();
+    expect(screen.getByText('$3,960.00')).toBeInTheDocument();
     expect(requests('cleaning-estimate')).toHaveLength(1);
     expect(requests('lead')).toHaveLength(0);
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
@@ -95,7 +93,7 @@ describe('CleaningCalculator public estimate flow', () => {
     quoteResponder = async () => quoteResponse(changed);
     fireEvent.change(screen.getByLabelText('Industry type'), { target: { value: 'Industrial' } });
     expect(screen.queryByText('$3,960.00')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Square footage'), { target: { value: '12000' } });
     fireEvent.click(screen.getByRole('radio', { name: '2 days per week' }));
     task();
@@ -118,14 +116,14 @@ describe('CleaningCalculator public estimate flow', () => {
     fireEvent.change(screen.getByLabelText('Square footage'), { target: { value: '12000' } });
     await waitFor(() => expect(requests('cleaning-estimate')).toHaveLength(2));
     fireEvent.change(screen.getByLabelText('Square footage'), { target: { value: '20000' } });
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeDisabled();
     await waitFor(() => expect(requests('cleaning-estimate')).toHaveLength(3));
     await act(async () => resolveCurrent(quoteResponse({ ...publicEstimate, packages: { ...publicEstimate.packages, standard: { costPerVisit: 400, monthlyCost: 8800 } } })));
     expect(await screen.findByText('$8,800.00')).toBeInTheDocument();
     await act(async () => resolveEarlier(quoteResponse({ ...publicEstimate, packages: { ...publicEstimate.packages, standard: { costPerVisit: 240, monthlyCost: 5280 } } })));
     expect(screen.getByText('$8,800.00')).toBeInTheDocument();
     expect(screen.queryByText('$5,280.00')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeEnabled();
   });
 
   it.each(['', '-10', '0', '1000001'])('blocks invalid square footage %j and removes stale prices', async value => {
@@ -133,7 +131,7 @@ describe('CleaningCalculator public estimate flow', () => {
     await ready();
     fireEvent.change(screen.getByLabelText('Square footage'), { target: { value } });
     expect(screen.getByLabelText('Square footage')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeDisabled();
     expect(screen.queryByText('$3,960.00')).not.toBeInTheDocument();
     expect(requests('cleaning-estimate')).toHaveLength(1);
   });
@@ -146,13 +144,13 @@ describe('CleaningCalculator public estimate flow', () => {
     };
     render(<CleaningCalculator regionSlug="sacramento" sourcePage="/quote/sacramento" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('couldn’t be calculated');
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeDisabled();
     expect(screen.queryByText('$3,960.00')).not.toBeInTheDocument();
     quoteResponder = async () => quoteResponse();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await ready();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeEnabled();
     expect(requests('cleaning-estimate')).toHaveLength(2);
     expect(requests('lead')).toHaveLength(0);
   });
@@ -160,13 +158,12 @@ describe('CleaningCalculator public estimate flow', () => {
   it('routes the homepage request to its selected office with exact inputs and the public pricing version', async () => {
     render(<CleaningCalculator sourcePage="/" />);
     await ready();
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Your local office'), { target: { value: 'walnut-creek' } });
     fireEvent.click(screen.getByRole('radio', { name: '2 days per week' }));
     task();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeEnabled());
-    fireEvent.click(screen.getByRole('radio', { name: /Detailed Clean/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Send my estimate' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Get my sample scope' }));
     expect(screen.getByLabelText('Square footage')).toBeDisabled();
     const form = contactDetails();
     fireEvent.submit(form);
@@ -174,7 +171,7 @@ describe('CleaningCalculator public estimate flow', () => {
     expect(requests('lead')).toHaveLength(1);
     expect(latestPayload('lead')).toMatchObject({
       regionSlug: 'walnut-creek', sourcePage: '/', formPlacement: 'bottom', requestType: 'quote', cleaningEstimateVersion: pricingVersion,
-      cleaningEstimate: { industry: 'Office', squareFootage: 10000, daysPerWeek: 2, tasks: ['entrance-door'], package: 'detailed' },
+      cleaningEstimate: { industry: 'Office', squareFootage: 10000, daysPerWeek: 2, tasks: ['entrance-door'], package: 'standard' },
     });
     expect(latestPayload('lead').cleaningEstimate).not.toHaveProperty('monthlyCost');
     expect(screen.getByRole('button', { name: 'Edit estimate' })).toBeDisabled();
@@ -187,7 +184,7 @@ describe('CleaningCalculator public estimate flow', () => {
     window.history.replaceState({}, '', '/quote/sacramento?gclid=' + clickId);
     render(<CleaningCalculator regionSlug="sacramento" sourcePage="/quote/sacramento" variant="landing" />);
     await ready();
-    fireEvent.click(screen.getByRole('button', { name: 'Send my estimate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get my sample scope' }));
     fireEvent.submit(contactDetails());
     await screen.findByText('Estimate Request Received!');
     expect(latestPayload('lead')).toMatchObject({
@@ -202,14 +199,14 @@ describe('CleaningCalculator public estimate flow', () => {
   it('retains a contact draft through edits, a quote refresh and temporarily invalid area', async () => {
     render(<CleaningCalculator regionSlug="sacramento" sourcePage="/quote/sacramento" />);
     await ready();
-    fireEvent.click(screen.getByRole('button', { name: 'Send my estimate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get my sample scope' }));
     contactDetails();
     fireEvent.click(screen.getByRole('button', { name: 'Edit estimate' }));
     fireEvent.change(screen.getByLabelText('Square footage'), { target: { value: '' } });
-    expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Square footage'), { target: { value: '12000' } });
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Send my estimate' })).toBeEnabled());
-    fireEvent.click(screen.getByRole('button', { name: 'Send my estimate' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Get my sample scope' }));
     const fields = within(screen.getByRole('form'));
     expect(fields.getByLabelText(/First Name/)).toHaveValue('Jamie');
     expect(fields.getByLabelText(/Email/)).toHaveValue('calculator@example.test');
@@ -224,15 +221,39 @@ describe('CleaningCalculator public estimate flow', () => {
     leadResponder = async () => { throw new Error('Lost response'); };
     render(<CleaningCalculator regionSlug="sacramento" sourcePage="/quote/sacramento" />);
     await ready();
-    fireEvent.click(screen.getByRole('button', { name: 'Send my estimate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get my sample scope' }));
     const form = contactDetails();
     fireEvent.submit(form);
     expect(await screen.findByRole('alert')).toHaveTextContent('could not confirm receipt');
     expect(screen.getByRole('button', { name: 'Edit estimate' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Send estimate request' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Email my sample scope' })).toBeDisabled();
     expect(screen.getByRole('link', { name: /Call/ })).toHaveAttribute('href', 'tel:+19164262311');
     expect(within(form).getByLabelText(/Email/)).toHaveValue('calculator@example.test');
     fireEvent.submit(form);
     expect(requests('lead')).toHaveLength(1);
   });
+});
+
+it('shows a printable room list only after a matching receipt, separating example terms from the user estimate', async () => {
+  leadResponder = async payload => Response.json({
+    success: true, outcome:'accepted', submissionId:payload.submissionId,
+    proposal:{facility:'School',area:10000,days:5,plan:'Standard Clean',monthly:3960,visit:180,
+      extras:['Door handles'],officeBenchmark:true,rooms:[{room:'Classrooms',tasks:[['Detail vacuum','Monthly']]}]},
+  });
+  render(<CleaningCalculator sourcePage="/commercial-cleaning-quote" regionSlug="murrieta"/>);
+  await ready();
+  fireEvent.change(screen.getByLabelText('Industry type'),{target:{value:'School'}});
+  await ready();
+  fireEvent.click(screen.getByRole('button',{name:'Get my sample scope'}));
+  expect(screen.queryByText('Classrooms')).not.toBeInTheDocument();
+  fireEvent.submit(contactDetails());
+  expect(await screen.findByText('Classrooms')).toBeInTheDocument();
+  expect(latestPayload('lead').scopeEmail).toBe(true);
+  const sheet=within(screen.getByRole('article',{name:'Sample scope of work'}));
+  expect(sheet.getByText(/8,449 per month/)).toBeInTheDocument();
+  expect(sheet.queryByText(/3,960|10,000|Door handles|Prepared for/)).not.toBeInTheDocument();
+  expect(screen.getByText('Monthly')).toBeInTheDocument();
+  expect(screen.getByText(/on-site walkthrough is required/)).toBeInTheDocument();
+  expect(screen.getByText('Print or save PDF')).toBeInTheDocument();
+  expect(latestPayload('lead').cleaningEstimate).toMatchObject({industry:'Office',facility:'School'});
 });

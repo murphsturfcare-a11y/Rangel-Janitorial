@@ -2,7 +2,7 @@ import { adClickKeys, normalizeAdAttribution } from './ad-clicks';
 
 export const campaignLabelKeys = ['source', 'medium', 'campaign'] as const;
 export type CampaignLabels = Partial<Record<(typeof campaignLabelKeys)[number], string>>;
-export type LeadChannel = 'google-ads' | 'organic-search' | 'paid-campaign' | 'website';
+export type LeadChannel = 'google-ads' | 'organic-search' | 'paid-campaign' | 'website' | 'listkit';
 export type LeadOrigin =
   | { channel: 'google-ads'; basis: 'current-google-click-marker' | 'current-google-paid-utm' }
   | { channel: 'paid-campaign'; basis: 'current-paid-utm' }
@@ -51,6 +51,9 @@ export function classifyLeadSource(campaign: unknown, adAttribution: unknown, le
   if (click) {
     const keys = adClickKeys.filter(key => click.clickIds[key]);
     return { channel: 'google-ads', label: 'Google Ads', evidence: 'Google click identifier present: ' + keys.join(', ') + ' (format validated)' };
+  }
+  if (source === 'listkit' && medium === 'email') {
+    return {channel:'listkit',label:'ListKit email',evidence:'ListKit email campaign parameters'};
   }
   if (source === 'google' && paidSearchMedia.has(medium)) {
     return { channel: 'google-ads', label: 'Google Ads', evidence: 'Campaign source google with paid-search medium ' + medium };

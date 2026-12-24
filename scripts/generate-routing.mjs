@@ -1,3 +1,4 @@
+import { domainRules } from './lib/domain-routes.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { htmlPaths } from './lib/routes.mjs';
 const output = new URL('../public/_redirects', import.meta.url);
@@ -5,6 +6,7 @@ const marker = '# BEGIN GENERATED SEO ROUTES';
 const end = '# END GENERATED SEO ROUTES';
 const previous = existsSync(output) ? readFileSync(output, 'utf8') : '';
 const generated = [marker,
+  ...domainRules(process.env.RANGEL_VERIFIED_DOMAIN_ALIASES),
   '/blog/page/1 /blog 301!',
   '/blog/carpet-cleaning-commercial-buildings.md /404.html 410!',
   '/blog/murrieta-hot-climate-carpet-care.md /404.html 410!',

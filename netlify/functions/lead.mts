@@ -1,3 +1,8 @@
+import { sendScope } from '../lib/scope-mail';
+import { entryDomain, validDeadline } from '../../src/lib/bids';
+import { walkthrough } from '../lib/scope-samples';
+import { createProposal } from '../lib/proposal';
+import { mirrorRequest, type RangelRequest } from '../lib/portal';
 import { randomUUID } from 'node:crypto';
 import regions from '../../src/data/regions.json';
 import { facilityOptions, frequencyOptions, referralOptions, leadLimits, submissionIdPattern, REQUEST_FOLLOWUP_NOTICE_VERSION, type LeadResult } from '../../src/lib/leads';
@@ -139,7 +144,7 @@ function cleaningEstimateSummary(input: CleaningEstimateInput, estimate: Cleanin
   const money = (amount: number) => '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return [
     'Cleaning calculator estimate (budget only)',
-    'Industry: ' + input.industry,
+    'Industry: ' + (input.facility ? input.facility + ' (office budget benchmark)' : input.industry),
     'Facility size: ' + input.squareFootage.toLocaleString('en-US') + ' sq ft',
     'Cleaning schedule: ' + input.daysPerWeek + (input.daysPerWeek === 1 ? ' day per week' : ' days per week'),
     'Estimated visits per month: ' + estimate.visitsPerMonth,
@@ -148,11 +153,12 @@ function cleaningEstimateSummary(input: CleaningEstimateInput, estimate: Cleanin
     'Estimated hours per visit: ' + estimate.hoursPerVisit.toFixed(2),
     'Estimated cost per visit: ' + money(selected.costPerVisit),
     'Estimated monthly cost: ' + money(selected.monthlyCost),
-    'Final scope and price require facility review. This is not a booking or final quote.',
+    'An on-site walkthrough is required to confirm the final scope and price. This is not a booking or final quote.',
   ].join('\n');
 }
 
 function cleaningEstimateFacility(input: CleaningEstimateInput): string {
+  if (input.facility) return input.facility === 'Medical / Dental' ? input.facility : input.facility === 'School' ? 'School / Educational' : 'Other';
   if (input.industry === 'Office' || input.industry.startsWith('Large Office')) return 'Office Building';
   return input.industry === 'Industrial' ? 'Industrial / Warehouse' : 'Other';
 }
@@ -164,6 +170,9 @@ function cleaningEstimateFrequency(input: CleaningEstimateInput): string {
 }
 
 export default async function lead(req: Request): Promise<Response> {
+  let mailRequested = false;
+  let scopeEmail: LeadResult['scopeEmail'];
+  let record: RangelRequest | undefined;
   const origin = req.headers.get('origin') || '';
   const isAllowed = !origin || allowedOrigins().has(origin);
   let submissionId: string = randomUUID();
@@ -173,7 +182,7 @@ export default async function lead(req: Request): Promise<Response> {
   };
   if (origin && isAllowed) headers['Access-Control-Allow-Origin'] = origin;
   function respond(status: number, outcome: LeadResult['outcome'], code: string, message: string, retryAllowed = false) {
-    return new Response(JSON.stringify({ success: outcome === 'accepted', outcome, code, message, submissionId, retryAllowed } satisfies LeadResult), { status, headers });
+    return new Response(JSON.stringify({ success: outcome === 'accepted', outcome, code, message, submissionId, retryAllowed, scopeEmail, ...(outcome === 'accepted' && record?.scope ? { scope:record.scope } : {}), ...(outcome === 'accepted' && record?.proposal ? { proposal: record.proposal } : {}) } satisfies LeadResult), { status, headers });
   }
   if (!isAllowed) return respond(403, 'rejected', 'ORIGIN_REJECTED', 'Please use the quote form on our website.');
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
@@ -201,9 +210,19 @@ export default async function lead(req: Request): Promise<Response> {
     if (normalizedEstimate && !normalizedEstimate.success) throw new InputError(normalizedEstimate.error);
     const cleaningEstimate = normalizedEstimate?.success ? normalizedEstimate.data : null;
     const sourcePage = field(body, 'sourcePage', 200, true);
-    const sourcePages = ['/locations/' + region.slug, '/quote/' + region.slug, ...(cleaningEstimate ? ['/', '/cleaning-calculator'] : [])];
+    const direct = body.scopeRequest == null ? null : walkthrough(body.scopeRequest);
+    if (body.scopeRequest != null && (!direct || cleaningEstimate || body.requestType!=='walkthrough' ||
+       !['/commercial-cleaning-quote','/compare-cleaning-bids'].includes(sourcePage) ||
+       (sourcePage!=='/compare-cleaning-bids' && direct.questions.length))) {
+      throw new InputError('Please review your requested scope.');
+    }
+    const deadline=field(body,'bidDeadline',10);
+    if (deadline && !validDeadline(deadline)) throw new InputError('Please check your bid deadline.');
+    const domain=entryDomain(body.entryDomain);
+    const sourcePages = ['/locations/' + region.slug, '/quote/' + region.slug, ...(direct ? [sourcePage] : []), ...(cleaningEstimate ? ['/', '/cleaning-calculator', '/commercial-cleaning-quote', ...(region.slug === 'murrieta' ? ['/locations/murrieta/riverside'] : [])] : [])];
     if (!sourcePages.includes(sourcePage)) throw new InputError('Please use your regional quote form.');
     const acknowledgment = requestAcknowledgment(body);
+    mailRequested = !!cleaningEstimate && body.scopeEmail === true && body.requestType === 'quote';
     const firstName = field(body, 'firstName', leadLimits.name, true);
     const lastName = field(body, 'lastName', leadLimits.name, true);
     const phone = field(body, 'phone', leadLimits.phone, true);
@@ -212,7 +231,9 @@ export default async function lead(req: Request): Promise<Response> {
     if (!/^[+()\d\s.-]+$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) {
       throw new InputError('Please enter a valid phone number.');
     }
-    const facilityType = cleaningEstimate ? cleaningEstimateFacility(cleaningEstimate) : choice(body, 'facilityType', facilityOptions);
+    const facilityType = cleaningEstimate ? cleaningEstimateFacility(cleaningEstimate)
+      : direct ? ({Office:'Office Building',Industrial:'Industrial / Warehouse',School:'School / Educational','Medical / Dental':'Medical / Dental'} as Record<string,string>)[direct.scope.facility] || 'Other'
+      : choice(body, 'facilityType', facilityOptions);
     const frequency = cleaningEstimate ? cleaningEstimateFrequency(cleaningEstimate) : choice(body, 'frequency', frequencyOptions);
     const referralSource = choice(body, 'referralSource', referralOptions);
     const message = field(body, 'message', leadLimits.message);
@@ -221,6 +242,7 @@ export default async function lead(req: Request): Promise<Response> {
     const leadOrigin = body.leadOrigin == null ? null : normalizeLeadOrigin(body.leadOrigin);
     if (body.leadOrigin != null && !leadOrigin) throw new InputError('Please reload the form to refresh the request source.');
     const leadSource = classifyLeadSource(body.attribution, body.adAttribution, leadOrigin);
+    let proposal = null;
     let estimateSummary = '';
     let pricingVersion = '';
     if (cleaningEstimate) {
@@ -232,20 +254,39 @@ export default async function lead(req: Request): Promise<Response> {
       if (body.cleaningEstimateVersion !== pricingVersion) {
         return respond(409, 'rejected', 'ESTIMATE_EXPIRED', 'Your estimate needs to be refreshed. Please edit your estimate and review the updated price before sending it.', true);
       }
-      estimateSummary = cleaningEstimateSummary(cleaningEstimate, calculateCleaningEstimate(cleaningEstimate, policy));
+      const totals = calculateCleaningEstimate(cleaningEstimate, policy);
+      proposal = createProposal(cleaningEstimate, totals);
+      estimateSummary = cleaningEstimateSummary(cleaningEstimate, totals)
+        + '\nProposed areas: ' + proposal.rooms.map(item => item.room).join(', ');
+
     }
+    const questions=direct?.questions ?? [];
+    const additional = [
+      ...(mailRequested ? ['Requested a sample scope by email. Confirm delivery in Conversations before following up.'] : []),
+      ...(domain ? ['Entry domain: '+domain] : []),
+      ...(deadline ? ['Bid due: '+deadline] : []),
+      ...(direct ? ['Walkthrough requested for '+direct.scope.facility+'. Confirm area and pricing on site.'] : []),
+      ...questions.map(topic=>'Review on site: '+topic),
+    ];
+    record = {
+      id: submissionId, name: firstName + ' ' + lastName, email, phone,
+      region: region.slug, page: sourcePage, channel: leadSource.label, requestType: String(body.requestType),
+      ...(direct ? {scope:direct.scope} : {}),
+      context:{domain,deadline,questions,pricingVersion,campaign:campaignMetadata},
+      notes: message, proposal, facility: proposal?.facility || direct?.scope.facility || facilityType || 'Commercial facility', frequency: frequency || '',
+    };
     const details = [
       'Website request reference: ' + submissionId,
       'Lead channel: ' + leadSource.label,
       'Attribution evidence: ' + leadSource.evidence,
       'Page: ' + sourcePage, 'Form: ' + placement,
-      ...campaignMetadata, ...clickMetadata, ...acknowledgment,
+      ...additional, ...campaignMetadata, ...clickMetadata, ...acknowledgment,
       ...(pricingVersion ? ['Estimate pricing revision: ' + pricingVersion] : []),
       ...(estimateSummary ? ['', estimateSummary] : []),
     ].join('\n');
     // The existing owner email template reads questions/comments. Include the estimate
     // there as well as in the audit so no live workflow/template change is needed.
-    const ownerNotes = estimateSummary ? [message, estimateSummary].filter(Boolean).join('\n\n') : message || 'No additional notes provided.';
+    const ownerNotes = [message,additional.join('\n'),estimateSummary].filter(Boolean).join('\n\n') || 'No additional notes provided.';
     const customFields = [
       ...(facilityType ? [{ id: CUSTOM_FIELD_IDS.facilityType, field_value: facilityType }] : []),
       ...(frequency ? [{ id: CUSTOM_FIELD_IDS.frequency, field_value: frequency }] : []),
@@ -300,6 +341,13 @@ export default async function lead(req: Request): Promise<Response> {
     if (!contact || typeof contact !== 'object' || !('id' in contact) || typeof contact.id !== 'string' || !contact.id.trim()) {
       console.error('lead_delivery', { submissionId, code: 'INVALID_PROVIDER_RECEIPT' });
       return respond(502, 'unknown', 'DELIVERY_UNCONFIRMED', 'We could not confirm receipt. Please call your local office before submitting again.');
+    }
+    if (record) {
+      const [accepted] = await Promise.all([
+        mailRequested && record.proposal ? sendScope(req,contact as {id:string},record.email,record.facility,apiKey,submissionId) : false,
+        mirrorRequest(record,getEnv),
+      ]);
+      if (mailRequested) scopeEmail = accepted ? 'accepted' : 'unconfirmed';
     }
     console.info('lead_delivery', { submissionId, code: 'ACCEPTED' });
     return respond(200, 'accepted', 'ACCEPTED', 'Your quote request has been received.');

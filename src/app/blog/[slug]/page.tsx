@@ -87,6 +87,11 @@ export default async function BlogPostPage({
     categoryColors[post.category] || 'bg-sage/15 text-sage-dark';
 
   // Build JSON-LD structured data (BlogPosting for Generative Engine Optimization)
+  const offer:Record<string,[string,string]>={
+    'walnut-creek-property-management-rfp-guide':['/compare-cleaning-bids?office=walnut-creek','Compare the bids you received'],
+    'sacramento-class-a-office-cleaning-checklist':['/cleaning-calculator?office=sacramento#cleaning-calculator','Price this cleaning schedule'],
+    'murrieta-class-a-day-porter':['/commercial-cleaning-quote?office=murrieta#walkthrough','Request Murrieta porter coverage'],
+  };
   const postUrl = `https://rangeljanitorial.com/blog/${post.slug}`;
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -205,11 +210,14 @@ export default async function BlogPostPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-10 lg:gap-14">
             {/* LEFT: Article Content */}
+            <div className="min-w-0">
             <article
               className="min-w-0"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
 
+            {offer[slug] && <Link className="inline-block mt-8 bg-forest text-white font-semibold py-3 px-5 rounded-lg" href={offer[slug][0]}>{offer[slug][1]} →</Link>}
+            </div>
             {/* RIGHT: Sidebar (Desktop Only) */}
             <aside className="hidden lg:block">
               <div className="sticky top-8 space-y-8">

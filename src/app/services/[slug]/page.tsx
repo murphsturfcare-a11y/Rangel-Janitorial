@@ -170,9 +170,9 @@ const servicesData: Record<string, ServiceData> = {
     slug: 'day-porter',
     image: '/images/stock/day-porter.png',
     imageAlt: 'Day porter maintaining a commercial building lobby during business hours',
-    tagline: 'On-site daytime cleaning that keeps your facility pristine throughout the day',
+    tagline: 'Daytime help for busy lobbies, restroom restocking and spills between nightly cleans',
     metaDescription:
-      'Professional day porter services in California. Rangel Janitorial provides on-site daytime cleaning and maintenance for offices, lobbies, and commercial facilities. Get a free quote.',
+      'Need help during business hours? Plan a day porter shift for lobby cleaning, restroom checks and supply refills. Request a California site walkthrough.',
     descriptionParagraphs: [
       'Day porter services provide on-site cleaning and maintenance throughout the business day, ensuring your facility looks its best during operating hours when it matters most. Unlike nightly janitorial cleaning that happens after hours, day porters are present during the workday to handle real-time cleaning needs, maintain restrooms, and keep common areas spotless.',
       'Rangel Janitorial day porters are trained professionals who understand the importance of working discreetly and efficiently in occupied spaces. They handle a wide range of tasks including lobby maintenance, restroom checks and restocking, break room cleaning, conference room turnover, spill cleanup, and trash management. Their presence ensures that high-traffic areas never deteriorate throughout the day.',
@@ -263,9 +263,9 @@ const servicesData: Record<string, ServiceData> = {
     slug: 'electrostatic-disinfection',
     image: '/images/stock/electrostatic-disinfection.png',
     imageAlt: 'Technician performing electrostatic disinfection in a commercial office',
-    tagline: 'Advanced disinfection technology for complete surface coverage',
+    tagline: 'Plan which high-touch areas need attention and when rooms can be taken out of use',
     metaDescription:
-      'Professional electrostatic disinfection services in California. Rangel Janitorial uses advanced electrostatic spraying technology for thorough disinfection of commercial facilities. Get a free quote.',
+      'Request a walkthrough for electrostatic disinfection in California. Review suitable surfaces, high-touch rooms, access times and pricing with our team.',
     descriptionParagraphs: [
       'Electrostatic disinfection is an advanced cleaning technology that provides superior surface coverage compared to traditional wiping or spraying methods. The electrostatic sprayer applies a positive electrical charge to disinfectant particles as they leave the nozzle. These charged droplets are attracted to surfaces and wrap around objects, coating them evenly on all sides including hard-to-reach areas that manual cleaning often misses.',
       'Rangel Janitorial utilizes hospital-grade disinfectants applied through professional electrostatic spraying equipment. This method is particularly effective for facilities that require high levels of sanitation, including medical and dental offices, fitness centers, schools, and any building where infection control is a priority. The even coverage ensures that every surface receives the proper concentration of disinfectant for effective pathogen elimination.',
@@ -560,7 +560,10 @@ export async function generateMetadata({
     return { title: 'Service Not Found' };
   }
 
-  return generatePageMetadata(service.name, service.metaDescription, `/services/${slug}`);
+  const searchTitle = slug === 'day-porter' ? 'Day Porter Services for California Businesses'
+    : slug === 'electrostatic-disinfection' ? 'Electrostatic Disinfection Services in California'
+    : service.name;
+  return generatePageMetadata(searchTitle, service.metaDescription, `/services/${slug}`);
 }
 
 // ---------------------------------------------------------------------------

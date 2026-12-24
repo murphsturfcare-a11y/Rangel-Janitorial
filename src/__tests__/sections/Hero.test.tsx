@@ -15,7 +15,7 @@ describe('Hero', () => {
     render(<Hero />);
     const cta = screen.getByText('Get Your Free Quote');
     expect(cta).toBeInTheDocument();
-    expect(cta.closest('a')).toHaveAttribute('href', '/locations');
+    expect(cta.closest('a')).toHaveAttribute('href', '/commercial-cleaning-quote');
   });
 
   it('renders hero image', () => {
