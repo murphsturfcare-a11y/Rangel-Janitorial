@@ -351,6 +351,21 @@ describe('requested fixed scope',()=>{
     expect(await (await lead(request(body))).json()).toMatchObject({success:true,scopeEmail:'unconfirmed'});
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+  it('returns only the right customer PDF after the private portal accepts the receipt',async()=>{
+    settings.RANGEL_INTAKE_TOKEN='fixture';
+    const pdf='https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-office.pdf?token=a.b.c';
+    const {scopeMessage}=await import('../../netlify/lib/scope-mail');
+    expect(scopeMessage('Office',pdf.replace('rangel-sample-office','Office')).attachments).toBeUndefined();
+    expect(scopeMessage('Church',pdf).attachments).toBeUndefined();
+    fetchMock.mockResolvedValueOnce(Response.json({contact})).mockResolvedValueOnce(Response.json({id:submissionId,sample:pdf})).mockResolvedValueOnce(Response.json({messageId:'sent'}));
+    const result=await (await lead(request(body))).json();
+    expect(result.scopeEmail).toBe('accepted');
+    expect(JSON.stringify(result)).not.toContain('token=');
+    const mail=JSON.parse(String(fetchMock.mock.calls[2][1]?.body));
+    expect(mail.attachments).toEqual([pdf]);
+    expect(mail.html).toContain('Download the sample PDF');
+    expect(mail.html).not.toMatch(/Jamie|jamie@|10,000|5 visits/);
+  });
   it('keeps the printable copy and never retries a failed email',async()=>{
     fetchMock.mockResolvedValueOnce(Response.json({contact})).mockResolvedValueOnce(new Response(null,{status:403}));
     const data=await (await lead(request(body))).json();

@@ -1,3 +1,4 @@
+import {settings} from './connection';
 import type { Proposal } from '../../src/lib/proposal';
 import type { PricingEnvironment } from './cleaning-pricing';
 
@@ -6,27 +7,33 @@ export interface RangelRequest {
   channel: string; requestType: string; notes: string; proposal: Proposal | null;
   facility: string; frequency: string;
   scope?: import('../../src/lib/bids').WalkScope;
-  context?: {domain:string; deadline:string; questions:string[]; pricingVersion:string; campaign:string[]};
+  context?: {crm?:{contact:string;location:string};sampleRequested?:boolean;domain:string; deadline:string; questions:string[]; pricingVersion:string; campaign:string[]};
 }
 
 // Only an accepted CRM request may be mirrored. Never reissue a contact POST
 // because the secondary destination failed. Log a reference for reconciliation.
-export async function relay(row:RangelRequest, secret:string) {
+async function receipt(row:RangelRequest, secret:string):Promise<{sample?:string}|null> {
   try {
     const response = await fetch('https://ybydyeafnjduypzatpse.supabase.co/functions/v1/rangel-intake', {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(2500),
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5500),
       headers: { 'Content-Type': 'application/json', 'X-Rangel-Token': secret },
       body: JSON.stringify(row),
     });
-    if (response.ok && (await response.json())?.id === row.id) return true;
+    const result=response.ok?await response.json():null;
+    if(result?.id===row.id)return {sample:result.sample};
   } catch { /* A lost receipt must never send a second lead. */ }
-  return false;
+  return null;
+}
+export async function relay(row:RangelRequest,secret:string){
+ return !!(await receipt(row,secret));
 }
 
 export async function mirrorRequest(row:RangelRequest, env:PricingEnvironment) {
+  try{env=await settings(env);}catch{console.error('rangel_link_unavailable',{submissionId:row.id});return;}
   const secret=env('RANGEL_INTAKE_TOKEN');
   if(!secret) return;
-  if(await relay(row,secret))return;
+  const synced=await receipt(row,secret);
+  if(synced)return synced.sample;
   try{
     if(env('RANGEL_RETRY_CONTEXT')==='production'&&env('RANGEL_RETRY_KEY')){
       const {hold,storage}=await import('./recovery');
