@@ -1,3 +1,4 @@
+import {readAppointment} from '../lib/appointment-read';
 import {initialize,matches,settings} from '../lib/connection';
 declare const Netlify:{env:{get:(k:string)=>string|undefined}};
 const title='Rangel Janitorial Walkthrough';
@@ -15,9 +16,9 @@ export default async function office(req:Request){
   if(action==='activate')return await initialize(token)?ok({linked:true}):fail();
   const key=env('GHL_API_KEY'),loc=env('GHL_LOCATION_ID');
   if(!key||!loc||!id(loc))return fail(503);
-  async function crm(route:string,data?:object){
+  async function crm(route:string,data?:object,version='2021-07-28'){
    const r=await fetch('https://services.leadconnectorhq.com'+route,{method:data?'POST':'GET',
-    headers:{Authorization:'Bearer '+key,Accept:'application/json','Content-Type':'application/json',Version:'2021-07-28'},
+    headers:{Authorization:'Bearer '+key,Accept:'application/json','Content-Type':'application/json',Version:version},
     ...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(8500),redirect:'error'});
    if(!r.ok)return {error:r.status};
    return await r.json();
@@ -73,8 +74,8 @@ export default async function office(req:Request){
     Date.parse(body.startTime)>Date.now()&&Date.parse(body.endTime)-Date.parse(body.startTime)===Number(c.slotDuration)*(c.slotDurationUnit==='hours'?3600000:60000)){
    event=await crm(events,{locationId:loc,calendarId:c.id,contactId:body.contactId,title,startTime:body.startTime,endTime:body.endTime,address:body.address,
     appointmentStatus:'confirmed',toNotify:true,ignoreFreeSlotValidation:false,ignoreDateRange:false});
-  }else if(!body&&path.startsWith(events+'/')&&id(path.slice(events.length+1))){
-   event=(await crm(path)).event;
+  }else if(!body&&path.startsWith(events+'/')){
+   event=await readAppointment((route,version)=>crm(route,undefined,version),path,loc,c.id);
   }
   if(!event||event.calendarId!==c.id||event.locationId!==loc)return fail(502);
   const value={id:event.id,locationId:loc,calendarId:c.id,contactId:event.contactId,appointmentStatus:event.appointmentStatus,startTime:event.startTime,endTime:event.endTime};
