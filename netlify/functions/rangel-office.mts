@@ -1,3 +1,4 @@
+import {maxEncodedBid,readBid,uploadBid} from '../lib/bid-attachment';
 import {readAppointment} from '../lib/appointment-read';
 import {initialize,matches,settings} from '../lib/connection';
 declare const Netlify:{env:{get:(k:string)=>string|undefined}};
@@ -11,11 +12,16 @@ export default async function office(req:Request){
   ||!matches(req.headers.get('X-Rangel-Office')||'','office'))return fail();
  try{
   const raw=await req.text();
-  if(raw.length>64000)return fail(413);
+  if(raw.length>64000+maxEncodedBid)return fail(413);
   const {action,token,path,body}=JSON.parse(raw);
+  // Separate action so an older bridge can never send a bid without its PDF.
+  const isBid=action==='bid-email';
+  const encoded=isBid&&typeof body?.bidPdf?.base64==='string'?body.bidPdf.base64.length:0;
+  if(encoded>maxEncodedBid||raw.length-encoded>64000)return fail(413);
   if(action==='activate')return await initialize(token)?ok({linked:true}):fail();
   const key=env('GHL_API_KEY'),loc=env('GHL_LOCATION_ID');
   if(!key||!loc||!id(loc))return fail(503);
+  if(action==='bid-capability')return ok({bidPdf:true});
   async function crm(route:string,data?:object,version='2021-07-28'){
    const r=await fetch('https://services.leadconnectorhq.com'+route,{method:data?'POST':'GET',
     headers:{Authorization:'Bearer '+key,Accept:'application/json','Content-Type':'application/json',Version:version},
@@ -35,17 +41,23 @@ export default async function office(req:Request){
    const r=await calendars();
    return ok({linked:!!config('RANGEL_INTAKE_TOKEN'),location:loc,...r});
   }
-  if(action==='email'){
-   if(!id(body?.contact)||typeof body.email!=='string'||!/^\S+@\S+\.\S+$/.test(body.email)||
+  if(action==='email'||isBid){
+   if(!id(body?.contact)||typeof body.subject!=='string'||typeof body.email!=='string'||/[,;<>]/.test(body.email)||!/^\S+@\S+\.\S+$/.test(body.email)||
      !/^(Cleaning bid|Preliminary cleaning proposal|Cleaning follow-up) \| Rangel Janitorial \| [0-9A-F]{8}$/.test(body.subject)||
+     body.subject.startsWith('Cleaning bid |')!==isBid||
      typeof body.text!=='string'||!body.text.endsWith('Reference '+body.subject.slice(-8)))return fail();
+   const bid=isBid?readBid(body.bidPdf,body.subject.slice(-8)):null;
+   if((isBid&&!bid)||(!isBid&&'bidPdf' in body)||'attachments' in body||'attachmentUrls' in body)return fail();
    const {contact:c}=await crm('/contacts/'+body.contact);
    if(!c||c.locationId!==loc||c.id!==body.contact||c.dnd||c.email?.trim().toLowerCase()!==body.email.toLowerCase()||
      (c.dndSettings?.Email?.status&&c.dndSettings.Email.status.toLowerCase()!=='inactive'))return fail();
    const html='<div style="font:16px/1.6 Arial,sans-serif;color:#1e3925">'+body.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>')+'</div>';
-   const sent=await crm('/conversations/messages',{type:'Email',contactId:c.id,subject:body.subject,html});
+   const attachment=bid?await uploadBid(key,c.id,bid):null;
+   if(isBid&&!attachment)return fail(502);
+   const sent=await crm('/conversations/messages',{type:'Email',contactId:c.id,subject:body.subject,html,
+     ...(attachment?{attachments:[attachment],emailTo:body.email}:{})});
    const messageId=sent.messageId||sent.emailMessageId;
-   return id(messageId)?ok({messageId}):fail(502);
+   return id(messageId)?ok(attachment?{messageId,attached:true}:{messageId}):fail(502);
   }
   if(action!=='visit'||typeof path!=='string'||!path.startsWith('/')||path.length>800)return fail();
   const u=new URL('https://local.invalid'+path);
