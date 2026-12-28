@@ -60,14 +60,14 @@ describe('Walnut Creek location hub', () => {
     expect(service.areaServed[0]).toEqual({ '@type': 'City', name: 'Walnut Creek' });
   });
 
-  it('links to services, the regional calculator and existing Walnut Creek guides', async () => {
+  it('links to services, the regional quote form and existing Walnut Creek guides', async () => {
     await renderHub('walnut-creek');
     const intro = screen.getByRole('region', { name: 'Office cleaning for Walnut Creek and East Bay businesses' });
     expect(intro.textContent).not.toMatch(/[—–]|\$\d|guarantee|throughout/i);
     const hrefs = within(intro).getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual([
       '/services/office-cleaning', '/services/janitorial-cleaning', '/services/day-porter', '/services/floor-care',
-      '/quote/walnut-creek#cleaning-calculator',
+      '#quote-form',
       '/blog/janitorial-services-walnut-creek', '/blog/walnut-creek-financial-district-after-hours',
     ]);
     for (const slug of ['janitorial-services-walnut-creek', 'walnut-creek-financial-district-after-hours']) {
@@ -95,7 +95,7 @@ describe('Walnut Creek location hub', () => {
     ]);
     expect(within(intro).getAllByRole('link').map((link) => [link.getAttribute('href'), link.textContent])).toEqual([
       ['/services/office-cleaning', 'Office cleaning'], ['/services/janitorial-cleaning', 'Janitorial cleaning'],
-      ['/services/floor-care', 'Floor care'], ['/quote/sacramento#cleaning-calculator', 'Estimate your cleaning budget'],
+      ['/services/floor-care', 'Floor care'], ['#quote-form', 'Request a free quote'],
       ['/blog/janitorial-services-sacramento', 'Sacramento guide to choosing a janitorial company'],
       ['/blog/sacramento-after-hours-janitorial-service', 'guide to after-hours cleaning'],
     ]);
@@ -122,7 +122,7 @@ describe('rewritten Walnut Creek guides', () => {
     for (const [, href] of BLOG_POSTS[slug].content.matchAll(/href="([^"]+)"/g)) {
       if (href.startsWith('/blog/')) expect(BLOG_POSTS[href.slice(6)], href).toBeDefined();
       else if (href.startsWith('/services/')) expect(services.has(href.slice(10)), href).toBe(true);
-      else expect(href).toMatch(/^(\/locations\/walnut-creek|\/quote\/walnut-creek#cleaning-calculator|tel:\+19256559008)$/);
+      else expect(href).toMatch(/^(\/locations\/walnut-creek|\/locations\/walnut-creek#quote-form|tel:\+19256559008)$/);
     }
   });
 });

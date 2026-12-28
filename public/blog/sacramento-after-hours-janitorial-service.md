@@ -57,7 +57,7 @@ The size of the areas being cleaned, the tasks, floor surfaces, restroom and bre
 
 Compare proposals for the same scope and service window. There is no single price in this guide that represents every Sacramento office or makes after-hours service automatically cheaper. A walkthrough lets the team assess the actual space and confirm a written proposal.
 
-For a budget aid, the [Sacramento cleaning calculator](https://rangeljanitorial.com/quote/sacramento#cleaning-calculator) can provide a planning estimate. The final quote depends on the reviewed scope; it is not a published market average.
+To budget for after-hours cleaning, [request a Sacramento walkthrough](https://rangeljanitorial.com/locations/sacramento#quote-form). Ask the team to price your preferred visit times and list any extra charges for restricted access.
 
 ## Arrange communication and a walkthrough
 

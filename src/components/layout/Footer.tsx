@@ -14,7 +14,6 @@ import type { SocialMedia } from '@/types';
 /* ------------------------------------------------------------------ */
 
 const servicesLinks = [
-  { label: 'Office Cleaning Calculator', href: '/cleaning-calculator' },
   { label: 'Compare Cleaning Bids', href: '/compare-cleaning-bids' },
   { label: 'Commercial Cleaning Quote', href: '/commercial-cleaning-quote' },
   { label: 'Janitorial Cleaning', href: '/services/janitorial-cleaning' },

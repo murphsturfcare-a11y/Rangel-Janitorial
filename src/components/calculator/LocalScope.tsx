@@ -14,7 +14,6 @@ export function LocalScope({area}:{area:string}) {
     <h2 id="office-cleaning">{copy[0]}</h2><p>{copy[1]}</p>
     <h3 id="janitorial-scope">{copy[2]}</h3><p>{copy[3]}</p>
     <div className={styles.buttons}>
-      <ToolLink area={area} href="/cleaning-calculator#cleaning-calculator">Estimate my office</ToolLink>
       <ToolLink area={area} href="/compare-cleaning-bids">Compare bids</ToolLink>
       <ToolLink area={area} href="/commercial-cleaning-quote#walkthrough">Request a walkthrough</ToolLink>
     </div>

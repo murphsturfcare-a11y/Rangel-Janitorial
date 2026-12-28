@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import regions from '@/data/regions.json';
 
-const quotePaths = new Set(regions.map((region) => `/quote/${region.slug}`));
+const landingPaths = new Set(['/estimate', ...regions.map((region) => `/quote/${region.slug}`)]);
 
 interface SiteShellProps {
   children: ReactNode;
@@ -17,8 +17,8 @@ interface SiteShellProps {
 export default function SiteShell({ children, header, footer, marketingControls }: SiteShellProps) {
   const pathname = usePathname();
 
-  // Quote pages supply their own focused header, main and legal footer.
-  if (quotePaths.has(pathname?.replace(/\/$/, '') || '')) return <>{children}</>;
+  // The standalone estimate and paid pages own their content and legal links.
+  if (landingPaths.has(pathname?.replace(/\/$/, '') || '')) return <>{children}</>;
 
   return (
     <>

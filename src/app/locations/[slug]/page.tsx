@@ -173,7 +173,7 @@ const sacramentoFaqs = [
   {
     question: 'How much does commercial cleaning cost in Sacramento?',
     answer:
-      'Your quote depends on the size of the space, the cleaning tasks, floor surfaces and how often service is needed. Request a free quote or use our cleaning calculator for a planning estimate. Final pricing and scope are confirmed after a walkthrough.',
+      'Your quote depends on the size of the space, the cleaning tasks, floor surfaces and how often service is needed. Ask for a free walkthrough so we can confirm what’s included in your quote.',
   },
   {
     question: 'Can I request weekly cleaning instead of nightly service?',
@@ -216,7 +216,7 @@ const walnutCreekFaqs = [
   {
     question: 'What affects the price of office cleaning in Walnut Creek?',
     answer:
-      'Price depends on square footage, which rooms and tasks are included, the floor surfaces and how many visits you need. For a planning number, try our cleaning calculator. Your free quote is confirmed after we walk through the space.',
+      'Price depends on square footage, which rooms and tasks are included, the floor surfaces and how many visits you need. We’ll confirm your free quote after we walk through the space with you.',
   },
   {
     question: 'How often can you clean my office?',
@@ -282,7 +282,7 @@ const localFocus: Record<string, LocalFocus> = {
       { href: '/services/office-cleaning', label: 'Office cleaning' },
       { href: '/services/janitorial-cleaning', label: 'Janitorial cleaning' },
       { href: '/services/floor-care', label: 'Floor care' },
-      { href: '/quote/sacramento#cleaning-calculator', label: 'Estimate your cleaning budget' },
+      { href: '#quote-form', label: 'Request a free quote' },
     ],
     guides: [
       { href: '/blog/janitorial-services-sacramento', label: 'Sacramento guide to choosing a janitorial company' },
@@ -311,7 +311,7 @@ const localFocus: Record<string, LocalFocus> = {
       { href: '/services/janitorial-cleaning', label: 'Janitorial cleaning' },
       { href: '/services/day-porter', label: 'Day porter service' },
       { href: '/services/floor-care', label: 'Floor care' },
-      { href: '/quote/walnut-creek#cleaning-calculator', label: 'Estimate your cleaning budget' },
+      { href: '#quote-form', label: 'Request a free quote' },
     ],
     guides: [
       { href: '/blog/janitorial-services-walnut-creek', label: 'Walnut Creek guide to choosing a janitorial company' },
@@ -394,7 +394,7 @@ const locationData: Record<string, LocationData> = {
     ],
     metaTitle: "Professional Janitorial Services in Murrieta & Inland Empire | Rangel Janitorial",
     metaDescription:
-      "Estimate cleaning costs for your Murrieta office, dealership or warehouse. Compare visit schedules, then book a free walkthrough with our local team.",
+      "Request a cleaning quote for your Murrieta office, dealership or warehouse. Discuss your schedule and arrange a free walkthrough with our local team.",
     serviceAreaDescription:
       'Serving the entire Inland Empire from Temecula and French Valley through Menifee, Lake Elsinore, Hemet, Perris, Wildomar, Canyon Lake, and Winchester.',
     climateNote:
@@ -620,11 +620,6 @@ export default async function LocationPage({
                   </a>
                 )}
               </div>
-              {(slug === 'murrieta' || isSacramento) && (
-                <Link href={`/quote/${slug}#cleaning-calculator`} className="inline-block mt-5 py-2 text-cream underline underline-offset-4 font-semibold">
-                  Estimate monthly cleaning costs in {location.city}
-                </Link>
-              )}
               {isSacramento && (
                 <dl className="mt-6 space-y-2 text-white/80 font-body text-sm leading-relaxed" aria-label="Sacramento contact and cleaning hours">
                   <div>

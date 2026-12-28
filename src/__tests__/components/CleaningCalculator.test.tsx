@@ -71,6 +71,23 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('CleaningCalculator public estimate flow', () => {
+  it.each([['office', 'Office'], ['school', 'School'], ['church', 'Church'], ['medical', 'Medical / Dental']])(
+    'keeps the %s ListKit campaign on an independent, unlisted landing page',
+    async (audience, expected) => {
+      const { default: Estimate, metadata } = await import('@/app/estimate/page');
+      expect(metadata.robots).toMatchObject({ index: false });
+      expect(metadata.alternates?.canonical).toBeUndefined();
+      window.history.replaceState({}, '', '/estimate?utm_source=listkit&utm_medium=email&utm_campaign=' +
+        audience + '&facility=' + audience + '&office=murrieta');
+      render(<Estimate />);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Office cleaning cost calculator');
+      expect(screen.getByLabelText('Industry type')).toHaveValue(expected);
+      expect(screen.getByLabelText('Your local office')).toHaveValue('murrieta');
+      await ready();
+      expect(requests('lead')).toHaveLength(0);
+    },
+  );
+
   it('offers the standard plan and excludes duplicate mat charges while premium scopes await confirmation', async () => {
     render(<CleaningCalculator regionSlug="sacramento" sourcePage="/quote/sacramento" />);
     expect(screen.getByRole('button', { name: 'Get my sample scope' })).toBeDisabled();

@@ -55,7 +55,7 @@ Ask for enough detail to understand the work without relying on a sales conversa
 
 Compare quotes for the same areas, tasks and frequency. If the totals differ, ask what changed: cleaned area, restroom needs, floor surfaces, supplies, service window or additional work. Avoid treating a general price-per-square-foot figure as a final quote for your business.
 
-Rangel offers a [cleaning calculator for a planning estimate](https://rangeljanitorial.com/quote/sacramento#cleaning-calculator). Treat the result as a budget aid. The walkthrough and agreed scope establish the final proposal; the calculator is not a market-wide Sacramento rate or a fixed offer.
+You can [request a free cleaning quote in Sacramento](https://rangeljanitorial.com/locations/sacramento#quote-form). Bring the room list and a weekly schedule to the walkthrough so the proposal matches the work.
 
 ## Ask about communication and relevant experience
 

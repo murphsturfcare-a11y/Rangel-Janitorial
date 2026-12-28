@@ -1,3 +1,4 @@
+import { calculatorOrigin, calculatorHost, calculatorCampaign } from '../lib/calculator-origin';
 import {returningReceipt} from '../lib/returning';
 import { sendScope } from '../lib/scope-mail';
 import { entryDomain, validDeadline } from '../../src/lib/bids';
@@ -175,7 +176,9 @@ export default async function lead(req: Request): Promise<Response> {
   let scopeEmail: LeadResult['scopeEmail'];
   let record: RangelRequest | undefined;
   const origin = req.headers.get('origin') || '';
-  const isAllowed = !origin || allowedOrigins().has(origin);
+  const standalone = calculatorOrigin(req);
+  // A preview allowlist must not bypass the calculator's dedicated origin gate.
+  const isAllowed = origin === 'https://' + calculatorHost ? standalone : !origin || allowedOrigins().has(origin);
   let submissionId: string = randomUUID();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin',
@@ -183,7 +186,7 @@ export default async function lead(req: Request): Promise<Response> {
   };
   if (origin && isAllowed) headers['Access-Control-Allow-Origin'] = origin;
   function respond(status: number, outcome: LeadResult['outcome'], code: string, message: string, retryAllowed = false) {
-    return new Response(JSON.stringify({ success: outcome === 'accepted', outcome, code, message, submissionId, retryAllowed, scopeEmail, ...(outcome === 'accepted' && record?.scope ? { scope:record.scope } : {}), ...(outcome === 'accepted' && record?.proposal ? { proposal: record.proposal } : {}) } satisfies LeadResult), { status, headers });
+    return new Response(JSON.stringify({ success: outcome === 'accepted', outcome, code, message, submissionId, retryAllowed, scopeEmail, ...(outcome === 'accepted' && record?.scope ? { scope:record.scope } : {}), ...(!standalone && outcome === 'accepted' && record?.proposal ? { proposal: record.proposal } : {}) } satisfies LeadResult), { status, headers });
   }
   if (!isAllowed) return respond(403, 'rejected', 'ORIGIN_REJECTED', 'Please use the quote form on our website.');
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
@@ -240,10 +243,20 @@ export default async function lead(req: Request): Promise<Response> {
     const referralSource = choice(body, 'referralSource', referralOptions);
     const message = field(body, 'message', leadLimits.message);
     const campaignMetadata = attribution(body);
+    if (standalone && (domain!==calculatorHost || sourcePage!=='/cleaning-calculator' ||
+        !cleaningEstimate || cleaningEstimate.package!=='standard' ||
+        (body.requestType==='quote' ? !mailRequested : body.scopeEmail!==false) ||
+        !calculatorCampaign(campaignMetadata,region.slug) || body.adAttribution || body.leadOrigin)) {
+      throw new InputError('Review the calculator, building city and request type.');
+    }
     const clickMetadata = adAttribution(body);
     const leadOrigin = body.leadOrigin == null ? null : normalizeLeadOrigin(body.leadOrigin);
     if (body.leadOrigin != null && !leadOrigin) throw new InputError('Please reload the form to refresh the request source.');
     const leadSource = classifyLeadSource(body.attribution, body.adAttribution, leadOrigin);
+    if(standalone && leadSource.channel==='website'){
+      leadSource.label='Office Cleaning Calculator';
+      leadSource.evidence='Standalone calculator request';
+    }
     let proposal = null;
     let estimateSummary = '';
     let pricingVersion = '';
@@ -299,7 +312,7 @@ export default async function lead(req: Request): Promise<Response> {
     payload = {
       firstName, lastName, phone, email,
       source: leadSource.label + ' - ' + region.city,
-      tags: ['website-lead', 'location-' + region.slug, 'lead-channel-' + leadSource.channel,
+      tags: ['website-lead', ...(standalone ? ['office-cleaning-calculator'] : []), 'location-' + region.slug, 'lead-channel-' + leadSource.channel,
         facilityType ? 'facility-' + facilityType.toLowerCase().replace(/[\s\/]+/g, '-') : '',
         frequency ? 'freq-' + frequency.toLowerCase().replace(/[\s\/()]+/g, '-') : '',
         referralSource ? 'ref-' + referralSource.toLowerCase().replace(/\s+/g, '-') : '',

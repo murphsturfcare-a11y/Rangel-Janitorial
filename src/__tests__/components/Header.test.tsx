@@ -25,7 +25,7 @@ describe('Header', () => {
     const ctaLinks = screen.getAllByText('Get Free Quote');
     expect(ctaLinks.length).toBeGreaterThanOrEqual(1);
     expect(ctaLinks[0]).toHaveAttribute('href', '/commercial-cleaning-quote');
-    expect(screen.getAllByText('Cost Calculator')[0]).toHaveAttribute('href','/cleaning-calculator');
+    expect(screen.queryByText('Cost Calculator')).not.toBeInTheDocument();
   });
 
   it('renders mobile menu toggle button with aria-label "Open menu"', () => {
@@ -39,6 +39,7 @@ describe('Header', () => {
     const openButton = screen.getByLabelText('Open menu');
     fireEvent.click(openButton);
     const drawer = screen.getByRole('dialog');
+    expect(screen.queryByText('Cost Calculator')).not.toBeInTheDocument();
     expect(drawer).toBeInTheDocument();
     expect(drawer).toHaveAttribute('aria-modal', 'true');
     expect(drawer).toHaveAttribute('aria-label', 'Mobile navigation');

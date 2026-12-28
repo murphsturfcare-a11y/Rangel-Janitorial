@@ -1,4 +1,3 @@
-import CleaningCalculator from '@/components/calculator/CleaningCalculator';
 import { SearchIntro, ScopeGuide } from '@/components/calculator/SearchIntro';
 import { getCityGuides, type CityContent, type LocalDetail } from '@/content/city-content';
 import regions from '@/data/regions.json';
@@ -118,7 +117,7 @@ export async function generateMetadata({
   if (!city) return { title: 'Location Not Found' };
 
   if (slug === 'murrieta' && subcity === 'riverside') return generatePageMetadata(
-    'Commercial Cleaning Services in Riverside, CA', 'Plan Riverside janitorial service for offices, warehouses and dealerships. Compare schedules and get a preliminary proposal from our Murrieta team.',
+    'Commercial Cleaning Services in Riverside, CA', 'Plan Riverside janitorial service for offices, warehouses and dealerships. Request a walkthrough and quote from our Murrieta team.',
     '/locations/murrieta/riverside');
   const title = `Professional Janitorial Services in ${city.name}, CA | Rangel Janitorial`;
   const description = `Rangel Janitorial provides professional commercial cleaning and janitorial services in ${city.name}, California. Serving offices, medical facilities, industrial parks & more. Call ${region.phone} for a free quote.`;
@@ -196,13 +195,12 @@ export default async function SubcityPage({
           HERO
           ================================================================ */}
       {riverside ? <>
-        <SearchIntro title="Commercial cleaning services in Riverside, CA" intro="Plan after-hours cleaning for a downtown office, a showroom on Auto Center Drive or the staff areas of a distribution facility near the 215. Our Murrieta team will walk the property with you." image="/images/services/floor-care.png" action="Estimate my Riverside service" />
+        <SearchIntro title="Commercial cleaning services in Riverside, CA" intro="Plan after-hours cleaning for a downtown office, a showroom on Auto Center Drive or the staff areas of a distribution facility near the 215. Our Murrieta team will walk the property with you." image="/images/services/floor-care.png" action="Request a Riverside quote" target="/commercial-cleaning-quote?office=murrieta#walkthrough" />
         <ScopeGuide items={[
           ['Offices and medical suites', 'In a shared building, mark where the landlord’s nightly service ends. We can plan lobby, suite, exam room and restroom tasks around the last appointment and your lockup routine.'],
           ['Dealerships and distribution facilities', 'List customer entrances, showroom glass, service counters and shift-change areas separately. For a warehouse, use the square footage of the offices, lunch rooms and locker rooms you want cleaned. Flag any production-floor work for separate review.'],
-          ['Arrange a walkthrough in Riverside', 'Our Murrieta office coordinates Riverside visits. Call ' + region.phone + ' or request a proposal below. We will verify keys, alarm access, floor finishes and shift times before confirming a price.'],
+          ['Arrange a walkthrough in Riverside', 'Our Murrieta office coordinates Riverside visits. Call ' + region.phone + ' or use the quote link above. We will verify keys, alarm access, floor finishes and shift times before confirming a price.'],
         ]} />
-        <CleaningCalculator regionSlug="murrieta" sourcePage="/locations/murrieta/riverside" />
       </> : <section className="relative overflow-hidden bg-forest">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(255,255,255,0.05)_0%,_transparent_60%)]" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-28">

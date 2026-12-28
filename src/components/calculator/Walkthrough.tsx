@@ -21,8 +21,8 @@ export function Walkthrough({comparison}:{comparison?:{
   return <section id="walkthrough" className={styles.walk}>
     <div>
       <span className={styles.kicker}>On-site walkthrough</span>
-      <h2>{comparison?'Take your questions to a walkthrough':'No square footage? Start here.'}</h2>
-      <p>Choose your local team and building type. Get a printable room checklist now. We’ll verify the space, schedule and price during a site visit.</p>
+      <h2>{comparison?'Take your questions to a walkthrough':'Where do you need cleaning?'}</h2>
+      <p>Choose the office closest to your building. After you send your request, you can print a room checklist. We’ll confirm the schedule and price with you on site.</p>
       <fieldset disabled={locked}>
         <label>Local office<select value={office} onChange={e=>setOffice(e.target.value)}>
           <option value="">Choose your service area</option>{regions.map(r=><option key={r.slug} value={r.slug}>{r.name}</option>)}

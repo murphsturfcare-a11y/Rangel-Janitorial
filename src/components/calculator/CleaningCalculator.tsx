@@ -23,7 +23,7 @@ interface CleaningCalculatorProps {
   variant?: 'site' | 'landing';
 }
 
-/** The same estimate and request flow is shared by the website and paid landing pages. */
+/** Dedicated estimator for existing campaign traffic during the domain transition. */
 export default function CleaningCalculator({ regionSlug, sourcePage, variant = 'site' }: CleaningCalculatorProps) {
   const id = useId();
   const entry=useEntry();
