@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 
 interface LocationCardProps {
   city: string;
@@ -20,18 +20,18 @@ export default function LocationCard({
         {description}
       </p>
       <div className="flex flex-col sm:flex-row gap-2">
-        <Link
+        <ToolLink
           href={`/locations/${slug}`}
           className="text-forest font-semibold text-sm hover:underline inline-flex items-center gap-1"
         >
           Learn More &rarr;
-        </Link>
-        <Link
+        </ToolLink>
+        <ToolLink
           href={`/locations/${slug}#quote-form`}
           className="inline-flex items-center justify-center gap-1 bg-sage text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-forest transition-colors min-h-[44px]"
         >
           Get a Quote &rarr;
-        </Link>
+        </ToolLink>
       </div>
     </div>
   );

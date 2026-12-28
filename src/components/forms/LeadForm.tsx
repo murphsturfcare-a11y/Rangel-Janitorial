@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import { ArrowLeft, ArrowRight, Building2, CalendarCheck2, CalendarDays, CalendarRange, CalendarSync, Check, CheckCircle, ChevronRight, CircleHelp, Dumbbell, Ellipsis, GraduationCap, House, Landmark, Loader2, Mail, Pencil, Phone, Repeat2, Sparkles, Stethoscope, Store, Trees, Warehouse, type LucideIcon } from 'lucide-react';
 import wizardStyles from '@/components/quote/QuoteWizard.module.css';
 import regions from '@/data/regions.json';
@@ -462,7 +463,7 @@ export default function LeadForm({ ref, regionSlug, location, formPlacement = 'h
             <WebsiteCallLink regionSlug={region.slug} label="Call " className="mt-2 inline-flex items-center gap-2 font-semibold text-forest underline">
               <Phone className="h-4 w-4" aria-hidden="true" />
             </WebsiteCallLink>
-          ) : <Link href="/locations" className="underline">Find your local office</Link>}
+          ) : <ToolLink href="/locations" className="underline">Find your local office</ToolLink>}
           {reference && <p className="mt-2 break-all text-xs text-charcoal-light">Request reference: {reference}</p>}
         </div>
       )}

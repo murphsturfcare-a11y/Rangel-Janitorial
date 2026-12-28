@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import { MapPin, ArrowRight } from 'lucide-react';
 
 const locations = [
@@ -26,14 +26,14 @@ export default function LocationPicker({
         <p className="text-sm font-semibold text-charcoal font-body mb-3">{heading}</p>
         <div className="flex flex-wrap gap-2">
           {locations.map((loc) => (
-            <Link
+            <ToolLink
               key={loc.slug}
               href={`/locations/${loc.slug}#quote-form`}
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-forest text-white text-sm font-body font-medium rounded-lg hover:bg-sage transition-colors"
             >
               <MapPin className="w-3.5 h-3.5" />
               {loc.name.split(' /')[0]}
-            </Link>
+            </ToolLink>
           ))}
         </div>
       </div>
@@ -47,7 +47,7 @@ export default function LocationPicker({
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {locations.map((loc) => (
-          <Link
+          <ToolLink
             key={loc.slug}
             href={`/locations/${loc.slug}#quote-form`}
             className="group flex items-center gap-3 p-4 bg-white rounded-xl shadow-sm hover:shadow-md border border-gray-100 hover:border-sage/30 transition-all"
@@ -59,7 +59,7 @@ export default function LocationPicker({
               {loc.name}
             </span>
             <ArrowRight className="w-4 h-4 text-sage opacity-0 group-hover:opacity-100 transition-opacity" />
-          </Link>
+          </ToolLink>
         ))}
       </div>
     </div>

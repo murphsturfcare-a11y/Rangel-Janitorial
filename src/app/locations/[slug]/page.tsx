@@ -5,6 +5,7 @@ import { generatePageMetadata } from '@/lib/seo/metadata';
 import { ORGANIZATION_ID } from '@/lib/seo/schema';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import Image from 'next/image';
 import {
   Phone,
@@ -580,9 +581,9 @@ export default async function LocationPage({
               Home
             </Link>
             <ChevronRight className="w-4 h-4 flex-shrink-0" />
-            <Link href="/locations" className="hover:text-white transition-colors py-1 px-1">
+            <ToolLink href="/locations" className="hover:text-white transition-colors py-1 px-1">
               Locations
-            </Link>
+            </ToolLink>
             <ChevronRight className="w-4 h-4 flex-shrink-0" />
             <span className="text-white py-1 px-1">{location.city}, {location.state}</span>
           </nav>
@@ -885,7 +886,7 @@ export default async function LocationPage({
               <StaggerContainer staggerDelay={0.05} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {location.neighborhoods.map((neighborhood) => (
                   <StaggerItem key={neighborhood} direction="scale">
-                    <Link
+                    <ToolLink
                       href={`/locations/${location.slug}/${toSlug(neighborhood)}`}
                       className="group flex items-center gap-2 bg-white rounded-lg px-4 py-3 shadow-sm hover:shadow-md hover:border-sage/30 border border-transparent transition-all"
                     >
@@ -894,7 +895,7 @@ export default async function LocationPage({
                         {neighborhood}
                       </span>
                       <ArrowRight className="w-3 h-3 text-sage ml-auto opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                    </Link>
+                    </ToolLink>
                   </StaggerItem>
                 ))}
               </StaggerContainer>

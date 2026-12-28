@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import {
   Search,
   ArrowRight,
@@ -368,21 +369,21 @@ export default function BlogContent({
                     Our commercial cleaning experts are ready to keep
                     your facility spotless. Get a free quote today.
                   </p>
-                  <Link
+                  <ToolLink
                     href="/locations"
                     className="inline-flex items-center gap-2 bg-sage hover:bg-sage-dark text-white font-body font-semibold text-sm px-5 py-2.5 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg"
                   >
                     Contact Us
                     <ArrowRight className="w-4 h-4" />
-                  </Link>
+                  </ToolLink>
                   <div className="mt-4">
-                    <Link
+                    <ToolLink
                       href="/locations"
                       className="inline-flex items-center gap-2 text-white/75 hover:text-white text-xs font-body transition-colors"
                     >
                       <MapPin className="w-3.5 h-3.5" />
                       Find Your Local Office
-                    </Link>
+                    </ToolLink>
                   </div>
                 </div>
               </div>
@@ -420,20 +421,20 @@ export default function BlogContent({
                   your facility spotless. Get a free quote today.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center gap-3">
-                  <Link
+                  <ToolLink
                     href="/locations"
                     className="inline-flex items-center gap-2 bg-sage hover:bg-sage-dark text-white font-body font-semibold text-sm px-5 py-2.5 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg"
                   >
                     Contact Us
                     <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link
+                  </ToolLink>
+                  <ToolLink
                     href="/locations"
                     className="inline-flex items-center gap-2 text-white/85 hover:text-white font-body text-sm transition-colors"
                   >
                     <MapPin className="w-3.5 h-3.5" />
                     Find Your Local Office
-                  </Link>
+                  </ToolLink>
                 </div>
               </div>
             </div>

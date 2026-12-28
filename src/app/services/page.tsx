@@ -1,6 +1,7 @@
 import { generatePageMetadata } from '@/lib/seo/metadata';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import Image from 'next/image';
 import {
   ArrowRight,
@@ -104,12 +105,12 @@ export default function ServicesPage() {
 
                     {/* CTA */}
                     <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                      <Link
+                      <ToolLink
                         href="/locations"
                         className="inline-flex items-center text-sm font-semibold font-body text-forest hover:text-forest-dark transition-colors py-2"
                       >
                         Get a Quote
-                      </Link>
+                      </ToolLink>
                       <Link
                         href={`/services/${service.slug}`}
                         className="inline-flex items-center gap-1.5 text-sage font-semibold font-body text-sm hover:text-forest transition-colors group/link py-2"
@@ -143,13 +144,13 @@ export default function ServicesPage() {
               Free walkthroughs available across all service areas.
             </p>
             <div className="mt-2">
-              <Link
+              <ToolLink
                 href="/locations"
                 className="btn-hover inline-flex items-center gap-2 bg-sage hover:bg-sage-dark text-white font-semibold px-8 py-3.5 rounded-lg transition-colors font-body shadow-md hover:shadow-lg"
               >
                 Get a Free Quote
                 <ArrowRight className="w-5 h-5" />
-              </Link>
+              </ToolLink>
             </div>
           </div>
         </AnimateOnScroll>

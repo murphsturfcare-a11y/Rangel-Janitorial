@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import Image from 'next/image';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Counter } from '@/components/ui/AnimateOnScroll';
@@ -122,12 +122,12 @@ export default function Hero() {
               ease: 'easeInOut',
             }}
           >
-            <Link
+            <ToolLink
               href="/commercial-cleaning-quote"
               className="inline-block bg-sage text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-sage-light transition"
             >
               Get Your Free Quote
-            </Link>
+            </ToolLink>
           </motion.div>
         </motion.div>
 

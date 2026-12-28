@@ -1,7 +1,7 @@
 import regions from '@/data/regions.json';
 import { generatePageMetadata } from '@/lib/seo/metadata';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import { MapPin, ArrowRight, Phone } from 'lucide-react';
 import { AnimateOnScroll, StaggerContainer, StaggerItem } from '@/components/ui/AnimateOnScroll';
 import OurWorkGallery from '@/components/sections/OurWorkGallery';
@@ -54,7 +54,7 @@ export default function LocationsPage() {
           <StaggerContainer className="grid grid-cols-1 sm:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto text-left">
             {locations.map((location) => (
               <StaggerItem key={location.slug}>
-                <Link
+                <ToolLink
                   href={`/locations/${location.slug}`}
                   className="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden hover:-translate-y-1 block"
                 >
@@ -81,7 +81,7 @@ export default function LocationsPage() {
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
-                </Link>
+                </ToolLink>
               </StaggerItem>
             ))}
           </StaggerContainer>

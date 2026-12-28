@@ -77,9 +77,9 @@ export default function Header() {
             Services
           </Link>
 
-          <Link href="/locations" className={linkClass}>
+          <ToolLink href="/locations" className={linkClass}>
             Locations
-          </Link>
+          </ToolLink>
 
           <Link href="/blog" className={linkClass}>
             Blog
@@ -181,13 +181,13 @@ export default function Header() {
                   Services
                 </Link>
 
-                <Link
+                <ToolLink
                   href="/locations"
                   onClick={closeDrawer}
                   className="block py-3 font-body text-base font-medium text-charcoal transition-colors hover:text-forest"
                 >
                   Locations
-                </Link>
+                </ToolLink>
 
                 <Link
                   href="/blog"

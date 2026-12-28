@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import {ToolLink} from './Paths';
 
 export function SearchIntro({title, intro, image, action,target}: {title:string;intro:string;image:string;action:string;target:string}) {
@@ -8,7 +7,7 @@ export function SearchIntro({title, intro, image, action,target}: {title:string;
       <div className="py-10 md:py-16 px-6 lg:px-14">
         <h1 className="font-heading font-bold text-4xl lg:text-5xl tracking-tight leading-tight">{title}</h1>
         <p className="max-w-xl mt-4 text-base sm:text-lg leading-relaxed">{intro}</p>
-        <Link href={target} className="inline-block mt-6 py-3 px-5 rounded-md font-semibold text-forest bg-cream">{action}</Link>
+        <ToolLink href={target} className="inline-block mt-6 py-3 px-5 rounded-md font-semibold text-forest bg-cream">{action}</ToolLink>
         {target==='#walkthrough' && <ToolLink className="inline-block mt-3 px-4 py-3 font-semibold underline underline-offset-4" href="/compare-cleaning-bids">Compare two bids</ToolLink>}
       </div>
       <div className="relative min-h-44 md:min-h-72"><Image src={image} alt="" fill className="object-cover" priority /></div>
