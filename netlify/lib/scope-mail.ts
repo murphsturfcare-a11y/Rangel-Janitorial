@@ -1,3 +1,4 @@
+import {calculatorOrigin} from './calculator-origin';
 import {createHash} from 'node:crypto';
 import {getStore} from '@netlify/blobs';
 import {scopeExample} from '../../src/lib/scope-example';
@@ -34,12 +35,16 @@ type Contact={id:string;email?:string;dnd?:boolean;dndSettings?:{Email?:{status?
 export async function sendScope(req:Request, contact:Contact, address:string, facility:string, apiKey:string, id:string, sample?:string) {
   const origin=new URL(req.url).origin;
   if (!['https://rangeljanitorial.com','https://www.rangeljanitorial.com'].includes(origin)
-      || origin!==req.headers.get('origin')) return false;
+      || (origin!==req.headers.get('origin') && !calculatorOrigin(req))) return false;
   try {
     const email=address.trim().toLowerCase();
     const dnd=contact.dndSettings?.Email?.status?.toLowerCase();
     if (contact.dnd || (dnd && dnd!=='inactive') || contact.email?.trim().toLowerCase()!==email
         || /[,;<>\r\n]/.test(email)) return false;
+    const message=scopeMessage(facility,sample);
+    // The standalone offer specifically promises a fixed PDF. Never silently
+    // substitute the main site's inline fallback when portal signing failed.
+    if(calculatorOrigin(req)&&!message.attachments?.length)return false;
     // Limit repeats across submissions, including uncertain provider receipts. Store no contact fields.
     const key=createHash('sha256').update(['pdf-v1',new Date().toISOString().slice(0,10),scopeExample(facility).key,email].join('|')).digest('hex');
     const store=getStore({name:'rangel-scope-receipts',consistency:'strong'});
@@ -48,7 +53,7 @@ export async function sendScope(req:Request, contact:Contact, address:string, fa
     const response=await fetch('https://services.leadconnectorhq.com/conversations/messages',{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(5000),
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+apiKey,Version:'v4'},
-      body:JSON.stringify({type:'Email',contactId:contact.id,...scopeMessage(facility,sample)}),
+      body:JSON.stringify({type:'Email',contactId:contact.id,...message}),
     });
     const receipt=response.ok?await response.json():null;
     if (!receipt?.messageId && !receipt?.emailMessageId) {

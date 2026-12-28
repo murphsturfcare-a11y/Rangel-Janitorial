@@ -25,6 +25,7 @@ function expectPage(element: ReactElement) {
   render(element);
   const headings = screen.getAllByRole('heading', { level: 1 });
   expect(headings).toHaveLength(1);
+  expect(document.querySelector('#cleaning-calculator, a[href*="cleaning-calculator"], a[href^="/estimate"]')).toBeNull();
   expect(headings[0].textContent?.trim()).toBeTruthy();
   cleanup();
 }
@@ -34,6 +35,19 @@ describe('retained page families', () => {
     for (const pageModule of [await import('@/app/page'), await import('@/app/services/page'), await import('@/app/locations/page'), await import('@/app/blog/page'), await import('@/app/privacy-policy/page'), await import('@/app/terms-of-service/page')]) {
       const Page = pageModule.default;
       expectPage(<Page />);
+    }
+  });
+
+  it('keeps regional, bid comparison and quote pages free of the estimator', async () => {
+    const Quote = (await import('@/app/commercial-cleaning-quote/page')).default;
+    const Comparison = (await import('@/app/compare-cleaning-bids/page')).default;
+    const City = (await import('@/app/locations/[slug]/[subcity]/page')).default;
+    const Paid = (await import('@/app/quote/[region]/page')).default;
+    expectPage(<Quote />);
+    expectPage(<Comparison />);
+    expectPage(await City({ params: Promise.resolve({ slug: 'murrieta', subcity: 'riverside' }) }));
+    for (const region of ['sacramento', 'murrieta', 'walnut-creek']) {
+      expectPage(await Paid({ params: Promise.resolve({ region }) }));
     }
   });
 

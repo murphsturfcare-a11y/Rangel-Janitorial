@@ -1,3 +1,4 @@
+import { calculatorOrigin } from '../lib/calculator-origin';
 import { normalizeCleaningEstimateInput, type CleaningEstimateResponse } from '../../src/lib/cleaning-estimate';
 import { calculateCleaningEstimate, getCleaningPricingVersion, readCleaningPricingPolicy } from '../lib/cleaning-pricing';
 
@@ -44,6 +45,13 @@ export default async function cleaningEstimate(request: Request): Promise<Respon
   const respond = (status: number, body: CleaningEstimateResponse) => new Response(JSON.stringify(body), { status, headers });
   const origin = request.headers.get('origin');
   const allowedOrigins = new Set([new URL(request.url).origin, 'https://rangeljanitorial.com', 'https://www.rangeljanitorial.com']);
+  if (origin && calculatorOrigin(request)) {
+    allowedOrigins.add(origin);
+    headers['Access-Control-Allow-Origin']=origin;
+    headers['Access-Control-Allow-Methods']='POST, OPTIONS';
+    headers['Access-Control-Allow-Headers']='Content-Type';
+    if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+  }
   if (origin && !allowedOrigins.has(origin)) return respond(403, { success: false, message: 'Please use the calculator on our website.' });
   if (request.method !== 'POST') {
     headers.Allow = 'POST';

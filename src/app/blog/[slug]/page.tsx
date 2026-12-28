@@ -89,7 +89,7 @@ export default async function BlogPostPage({
   // Build JSON-LD structured data (BlogPosting for Generative Engine Optimization)
   const offer:Record<string,[string,string]>={
     'walnut-creek-property-management-rfp-guide':['/compare-cleaning-bids?office=walnut-creek','Compare the bids you received'],
-    'sacramento-class-a-office-cleaning-checklist':['/cleaning-calculator?office=sacramento#cleaning-calculator','Price this cleaning schedule'],
+    'sacramento-class-a-office-cleaning-checklist':['/commercial-cleaning-quote?office=sacramento#walkthrough','Request a quote for this cleaning schedule'],
     'murrieta-class-a-day-porter':['/commercial-cleaning-quote?office=murrieta#walkthrough','Request Murrieta porter coverage'],
   };
   const postUrl = `https://rangeljanitorial.com/blog/${post.slug}`;

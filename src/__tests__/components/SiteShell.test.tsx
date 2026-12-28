@@ -17,6 +17,15 @@ function shell() {
 }
 
 describe('site shell selection', () => {
+  it.each(['/estimate', '/estimate/'])('keeps the unlisted estimator independent on %s', (path) => {
+    route.pathname = path;
+    render(shell());
+    expect(screen.getByText('Page content')).toBeInTheDocument();
+    expect(screen.queryByText('Site header')).not.toBeInTheDocument();
+    expect(screen.queryByText('Site footer')).not.toBeInTheDocument();
+    expect(screen.queryByText('Marketing controls')).not.toBeInTheDocument();
+  });
+
   it.each(regions)('omits the broad shell on the $city paid page', (region) => {
     route.pathname = `/quote/${region.slug}`;
     render(shell());

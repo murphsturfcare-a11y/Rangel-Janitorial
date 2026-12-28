@@ -56,7 +56,7 @@ A good proposal answers your questions without a follow-up call. Lay the proposa
 
 Quotes are only comparable when they cover the same work. If two totals are far apart, ask which part differs: the area cleaned, the number of restrooms, the floor surfaces, supplies or the time of day. A price per square foot you saw elsewhere is not a quote for your office.
 
-To get a rough number before anyone visits, try our [cleaning calculator](https://rangeljanitorial.com/quote/walnut-creek#cleaning-calculator). Your actual quote is set after the walkthrough.
+For a price based on your building, [request a Walnut Creek cleaning quote](https://rangeljanitorial.com/locations/walnut-creek#quote-form). The walkthrough gives you a chance to check that shared areas are priced only once.
 
 ## Questions to ask before service starts
 

@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { calculatorRules } from './lib/domain-routes.mjs';
 import { htmlPaths, business, regions, posts } from './lib/routes.mjs';
 
 const paths = htmlPaths();
@@ -17,6 +18,24 @@ check(new Set(sitemapPaths).size === sitemapPaths.length, 'Sitemap contains dupl
 check(paths.length === sitemapPaths.length && paths.every((path) => sitemapPaths.includes(path)), 'Sitemap does not exactly match preferred HTML routes');
 check(sitemap.querySelectorAll('lastmod').length === 0, 'Unverified sitemap modification dates present');
 
+function checkMainSite(doc, path) {
+  check(!doc.querySelector('#cleaning-calculator, a[href*="cleaning-calculator"], a[href^="/estimate"]'),
+    path + ': estimator or obsolete estimator link on the main site');
+}
+
+// Existing campaign links stay usable through the domain handoff. The isolated
+// bridge is neither an indexable route nor a page in the main site navigation.
+const release = JSON.parse(readFileSync(new URL('../netlify/lib/calculator-release.json', import.meta.url), 'utf8'));
+const redirects = readFileSync(new URL('_redirects', out), 'utf8').split('\n');
+for (const rule of calculatorRules(release.mode)) check(redirects.includes(rule), 'Missing redirect: ' + rule);
+check(!sitemapPaths.includes('/estimate') && !sitemapPaths.includes('/cleaning-calculator'), 'Legacy estimate in sitemap');
+const estimate = new JSDOM(readFileSync(fileFor('/estimate'), 'utf8'));
+const landing = estimate.window.document;
+check(landing.querySelector('meta[name="robots"]')?.content.includes('noindex'), 'Estimate must be unlisted');
+check(!landing.querySelector('link[rel="canonical"], header, footer, [data-mobile-quote]'), 'Estimate inherited main site chrome or canonical');
+check(landing.querySelector('main #cleaning-calculator'), 'Missing campaign estimator');
+estimate.window.close();
+
 function walkSchema(value, path) {
   if (!value || typeof value !== 'object') return;
   if (Array.isArray(value)) { value.forEach((item) => walkSchema(item, path)); return; }
@@ -32,6 +51,7 @@ for (const path of paths) {
   const html = readFileSync(fileFor(path), 'utf8');
   const dom = new JSDOM(html, {url: site + path});
   const doc = dom.window.document;
+  checkMainSite(doc, path);
   const canonical = [...doc.querySelectorAll('link[rel="canonical"]')];
   check(canonical.length === 1 && new URL(canonical[0]?.href || site).pathname === path, `${path}: canonical mismatch`);
   check(canonical[0]?.href.startsWith(site), `${path}: nonproduction canonical`);
@@ -96,6 +116,7 @@ for (const region of regions) {
   if (!existsSync(fileFor(path))) continue;
   const dom = new JSDOM(readFileSync(fileFor(path), 'utf8'), { url: site + path });
   const doc = dom.window.document;
+  checkMainSite(doc, path);
   check(!sitemapPaths.includes(path), `${path}: paid page must stay out of sitemap`);
   check([...doc.querySelectorAll('meta[name="robots"]')].some(node => /(?:^|,)\s*noindex(?:,|$)/i.test(node.content)), `${path}: missing noindex`);
   const canonicals = [...doc.querySelectorAll('link[rel="canonical"]')];
