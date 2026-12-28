@@ -6,6 +6,7 @@ import { generatePageMetadata } from '@/lib/seo/metadata';
 import { ORGANIZATION_ID } from '@/lib/seo/schema';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import { Phone, ArrowRight, ChevronRight, Building2, Sparkles } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { AnimateOnScroll, StaggerContainer, StaggerItem } from '@/components/ui/AnimateOnScroll';
@@ -210,16 +211,16 @@ export default async function SubcityPage({
               Home
             </Link>
             <ChevronRight className="w-4 h-4 flex-shrink-0" />
-            <Link href="/locations" className="hover:text-white transition-colors py-1 px-1">
+            <ToolLink href="/locations" className="hover:text-white transition-colors py-1 px-1">
               Locations
-            </Link>
+            </ToolLink>
             <ChevronRight className="w-4 h-4 flex-shrink-0" />
-            <Link
+            <ToolLink
               href={`/locations/${region.slug}`}
               className="hover:text-white transition-colors py-1 px-1"
             >
               {region.regionName}
-            </Link>
+            </ToolLink>
             <ChevronRight className="w-4 h-4 flex-shrink-0" />
             <span className="text-white py-1 px-1">{city.name}, CA</span>
           </nav>
@@ -243,13 +244,13 @@ export default async function SubcityPage({
                 <Phone className="w-5 h-5" />
                 {region.phone}
               </a>
-              <Link
+              <ToolLink
                 href={`/locations/${region.slug}`}
                 className="inline-flex items-center justify-center gap-2 bg-white/10 text-white font-semibold px-8 py-4 rounded-xl hover:bg-white/20 transition-colors font-body border border-white/20"
               >
                 View {region.regionName} Location
                 <ArrowRight className="w-4 h-4" />
-              </Link>
+              </ToolLink>
             </div>
           </AnimateOnScroll>
         </div>
@@ -317,7 +318,7 @@ export default async function SubcityPage({
             <h2 className="text-3xl font-heading font-bold text-charcoal mb-5">Plan cleaning for your {city.name} facility</h2>
             <p className="text-charcoal-light leading-relaxed mb-5">Start with the building, not a generic package. Share your approximate square footage, floor surfaces, restroom count, and the areas that need attention. Tell the {region.regionName} team when staff or visitors use the space and how cleaners would access it.</p>
             <p className="text-charcoal-light leading-relaxed">Ask for a written scope that separates recurring tasks, daytime support, and periodic floor care. Confirm the proposed schedule, supplies, exclusions, and point of contact before work begins. Availability and pricing are confirmed for your facility during the quote process.</p>
-            <Link href={`/locations/${slug}#quote-form`} className="inline-flex mt-6 text-forest font-semibold underline">Discuss your {city.name} cleaning scope</Link>
+            <ToolLink href={`/locations/${slug}#quote-form`} className="inline-flex mt-6 text-forest font-semibold underline">Discuss your {city.name} cleaning scope</ToolLink>
           </div>
           <h3 className="text-2xl font-heading font-bold text-charcoal mb-6">Cleaning guides from the {region.regionName} resource library</h3>
           <div className="grid md:grid-cols-3 gap-6">
@@ -407,13 +408,13 @@ export default async function SubcityPage({
           ================================================================ */}
       <section className="py-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Link
+          <ToolLink
             href={`/locations/${region.slug}`}
             className="inline-flex items-center gap-2 text-sage hover:text-forest font-semibold font-body transition-colors"
           >
             <ArrowRight className="w-4 h-4 rotate-180" />
             Back to {region.regionName} Location Page
-          </Link>
+          </ToolLink>
         </div>
       </section>
     </div>

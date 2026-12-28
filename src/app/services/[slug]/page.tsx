@@ -2,6 +2,7 @@ import { generatePageMetadata } from '@/lib/seo/metadata';
 import { generateServiceSchema } from '@/lib/seo/schema';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import {
@@ -761,13 +762,13 @@ export default async function ServiceDetailPage({
               experience, Rangel Janitorial delivers results you can count on.
             </p>
             <div className="mt-2">
-              <Link
+              <ToolLink
                 href="/locations"
                 className="inline-flex items-center gap-2 bg-sage hover:bg-sage-dark text-white font-semibold px-8 py-3.5 rounded-lg transition-colors font-body shadow-md hover:shadow-lg"
               >
                 Get a Free Quote
                 <ArrowRight className="w-5 h-5" />
-              </Link>
+              </ToolLink>
             </div>
           </div>
         </AnimateOnScroll>
@@ -848,13 +849,13 @@ export default async function ServiceDetailPage({
             with their facility maintenance.
           </p>
           <div className="mt-2">
-            <Link
+            <ToolLink
               href="/locations"
               className="btn-hover inline-flex items-center gap-2 bg-sage hover:bg-sage-dark text-white font-semibold px-8 py-3.5 rounded-lg transition-colors font-body shadow-md hover:shadow-lg"
             >
               Contact Us for Pricing
               <ArrowRight className="w-5 h-5" />
-            </Link>
+            </ToolLink>
           </div>
         </AnimateOnScroll>
       </section>

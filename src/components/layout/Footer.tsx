@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import Image from 'next/image';
 import { Instagram, Facebook, Youtube } from 'lucide-react';
 import { GA_MEASUREMENT_ID } from '@/lib/analytics/gtag';
@@ -113,12 +114,12 @@ export default function Footer() {
             <ul className="mt-4 space-y-1">
               {servicesLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <ToolLink
                     href={link.href}
                     className="inline-block py-2 font-body text-sm text-gray-300 transition-colors hover:text-sage"
                   >
                     {link.label}
-                  </Link>
+                  </ToolLink>
                 </li>
               ))}
             </ul>
@@ -132,12 +133,12 @@ export default function Footer() {
             <ul className="mt-4 space-y-1">
               {locationsLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <ToolLink
                     href={link.href}
                     className="inline-block py-2 font-body text-sm text-gray-300 transition-colors hover:text-sage"
                   >
                     {link.label}
-                  </Link>
+                  </ToolLink>
                 </li>
               ))}
             </ul>

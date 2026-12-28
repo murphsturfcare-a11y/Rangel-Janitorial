@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import { notFound } from 'next/navigation';
 import {
   ChevronRight,
@@ -216,7 +217,7 @@ export default async function BlogPostPage({
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
 
-            {offer[slug] && <Link className="inline-block mt-8 bg-forest text-white font-semibold py-3 px-5 rounded-lg" href={offer[slug][0]}>{offer[slug][1]} →</Link>}
+            {offer[slug] && <ToolLink className="inline-block mt-8 bg-forest text-white font-semibold py-3 px-5 rounded-lg" href={offer[slug][0]}>{offer[slug][1]} →</ToolLink>}
             </div>
             {/* RIGHT: Sidebar (Desktop Only) */}
             <aside className="hidden lg:block">
@@ -258,20 +259,20 @@ export default async function BlogPostPage({
                     Rangel Janitorial serves businesses across
                     California. Get a free, no-obligation quote today.
                   </p>
-                  <Link
+                  <ToolLink
                     href="/locations"
                     className="inline-flex items-center gap-2 bg-sage hover:bg-sage-dark text-white font-semibold px-5 py-2.5 rounded-lg transition-colors font-body text-sm w-full justify-center"
                   >
                     Get a Free Quote
                     <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link
+                  </ToolLink>
+                  <ToolLink
                     href="/locations"
                     className="flex items-center justify-center gap-2 text-white/80 hover:text-white font-body text-sm mt-3 transition-colors"
                   >
                     <MapPin className="w-4 h-4" />
                     Find Your Local Office
-                  </Link>
+                  </ToolLink>
                 </div>
               </div>
             </aside>
@@ -408,20 +409,20 @@ export default async function BlogPostPage({
             healthy, and professional.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
+            <ToolLink
               href="/locations"
               className="inline-flex items-center gap-2 bg-sage hover:bg-sage-dark text-white font-semibold px-8 py-3.5 rounded-lg transition-colors font-body shadow-md hover:shadow-lg"
             >
               Request a Free Quote
               <ArrowRight className="w-5 h-5" />
-            </Link>
-            <Link
+            </ToolLink>
+            <ToolLink
               href="/locations"
               className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-8 py-3.5 rounded-lg transition-colors font-body backdrop-blur-sm"
             >
               <MapPin className="w-5 h-5" />
               Find Your Local Office
-            </Link>
+            </ToolLink>
           </div>
         </AnimateOnScroll>
       </section>

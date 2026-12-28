@@ -3,7 +3,7 @@
 import regions from '@/data/regions.json';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 import { Phone, ArrowRight, MapPin, X } from 'lucide-react';
 
 const locations = regions.map((region) => ({...region, tel: region.phoneHref.replace('tel:', '')}));
@@ -63,7 +63,7 @@ export default function MobileStickyQuote() {
                     <ArrowRight className="w-4 h-4 text-sage shrink-0" />
                   </a>
                 ) : (
-                  <Link
+                  <ToolLink
                     key={loc.slug}
                     href={`/locations/${loc.slug}#quote-form`}
                     className="flex items-center gap-3 p-4 rounded-xl border border-gray-100 hover:border-sage/30 hover:bg-cream transition-all"
@@ -76,7 +76,7 @@ export default function MobileStickyQuote() {
                       {loc.name}
                     </span>
                     <ArrowRight className="w-4 h-4 text-sage shrink-0" />
-                  </Link>
+                  </ToolLink>
                 )
               ))}
             </div>

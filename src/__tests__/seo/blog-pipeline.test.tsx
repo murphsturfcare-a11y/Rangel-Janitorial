@@ -12,7 +12,7 @@ import business from '@/data/business.json';
 import regions from '@/data/regions.json';
 import { buildGeneratedFiles, writeGeneratedFiles, validatePosts, htmlToMarkdown } from '../../../scripts/generate-llm-files.mjs';
 
-vi.mock('next/navigation', () => ({ notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/blog', notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
 const services = { 'office-cleaning': 'Office Cleaning' };
 const records = Object.values(BLOG_POSTS);
 const directories: string[] = [];

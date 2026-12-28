@@ -440,7 +440,7 @@ export default function HomeContent() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {serviceAreas.map((area) => (
-              <Link
+              <ToolLink
                 key={area.slug}
                 href={`/locations/${area.slug}`}
                 className="group bg-white rounded-xl p-8 border border-gray-100 hover:border-sage/30 hover:shadow-lg transition-all duration-200 text-center"
@@ -458,7 +458,7 @@ export default function HomeContent() {
                   Learn More
                   <ArrowRight className="w-4 h-4" />
                 </span>
-              </Link>
+              </ToolLink>
             ))}
           </div>
         </div>

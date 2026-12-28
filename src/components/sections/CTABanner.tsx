@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ToolLink } from '@/components/calculator/Paths';
 
 export default function CTABanner() {
   return (
@@ -16,12 +16,12 @@ export default function CTABanner() {
           Get a free quote today and see the difference professional janitorial
           services make. Select your area to call your local office or request a quote online.
         </p>
-        <Link
+        <ToolLink
           href="/locations"
           className="inline-block bg-white text-forest px-8 py-4 rounded-lg text-lg font-semibold hover:bg-cream transition mt-8"
         >
           Get Your Free Quote
-        </Link>
+        </ToolLink>
       </div>
     </section>
   );
