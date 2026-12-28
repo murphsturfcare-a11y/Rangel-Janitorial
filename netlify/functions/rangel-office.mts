@@ -1,4 +1,5 @@
 import {maxEncodedBid,readBid,uploadBid} from '../lib/bid-attachment';
+import {screenQuery,screenPage} from '../lib/contact-screen';
 import {readAppointment} from '../lib/appointment-read';
 import {initialize,matches,settings} from '../lib/connection';
 declare const Netlify:{env:{get:(k:string)=>string|undefined}};
@@ -13,7 +14,8 @@ export default async function office(req:Request){
  try{
   const raw=await req.text();
   if(raw.length>64000+maxEncodedBid)return fail(413);
-  const {action,token,path,body}=JSON.parse(raw);
+  const input=JSON.parse(raw);
+  const {action,token,path,body}=input;
   // Separate action so an older bridge can never send a bid without its PDF.
   const isBid=action==='bid-email';
   const encoded=isBid&&typeof body?.bidPdf?.base64==='string'?body.bidPdf.base64.length:0;
@@ -30,6 +32,13 @@ export default async function office(req:Request){
    return await r.json();
   }
   // Never forward caller-supplied URLs, headers, locations, or arbitrary provider bodies.
+  if(action==='contact-screen'){
+   if(Object.keys(input).some(k=>k!=='action'&&k!=='body'))return fail();
+   const query=screenQuery(body,loc);
+   if(!query)return fail();
+   const page=screenPage(await crm(query.route),loc,query.previous);
+   return page?ok(page):fail(502);
+  }
   async function calendars(){
     const r=await crm('/calendars/?locationId='+loc);
     const list=(r.calendars||[]).filter((c:{name:string;locationId:string;isActive:boolean})=>c.name===title&&c.isActive&&c.locationId===loc);
@@ -67,8 +76,11 @@ export default async function office(req:Request){
    const value=u.searchParams.get(field);
    if(u.searchParams.get('locationId')!==loc||!value||value.length>254)return fail();
    q.set(field,value);
-   const {contact:c}=await crm('/contacts/search/duplicate?'+q);
-   if(!c||c.locationId!==loc)return ok({contact:null});
+   const result=await crm('/contacts/search/duplicate?'+q);
+   if(!result||result.error)return fail(502);
+   const c=result.contact;
+   if(c===null)return ok({contact:null});
+   if(!id(c?.id)||c.locationId!==loc)return fail(502);
    return ok({contact:{id:c.id,locationId:loc,email:c.email,phone:c.phone,dnd:c.dnd,dndSettings:c.dndSettings}});
   }
   const {calendar:c}=await calendars();
