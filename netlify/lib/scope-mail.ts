@@ -1,7 +1,7 @@
 import {calculatorOrigin} from './calculator-origin';
 import {createHash} from 'node:crypto';
 import {getStore} from '@netlify/blobs';
-import {scopeExample} from '../../src/lib/scope-example';
+import {scopeExample,sampleFrequency,sampleVersion} from '../../src/lib/scope-example';
 import scopes from './scopes.json';
 
 const escapeHtml = (s:string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -9,13 +9,14 @@ const escapeHtml = (s:string) => s.replaceAll('&','&amp;').replaceAll('<','&lt;'
 // Use only the selected room schedule. No form fields, calculated amounts or customer details.
 export function scopeMessage(facility:string, sample?:string) {
   const {key,label,terms,note}=scopeExample(facility);
-  const expected='https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-'+(key==='Medical / Dental'?'medical':key.toLowerCase())+'.pdf?token=';
+  const expected='https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-v'+sampleVersion+'-'+(key==='Medical / Dental'?'medical':key.toLowerCase())+'.pdf?token=';
   const pdf=sample?.startsWith(expected)&&/^[a-zA-Z0-9._-]+$/.test(sample.slice(expected.length))?sample:undefined;
   const rooms=pdf?'<p><a style="color:#25452d;font-weight:bold" href="'+pdf+'">Download the sample PDF</a> · Link available for 30 days.</p>':scopes[key].map(room=>
     '<h2 style="font-size:18px;color:#294c24;margin:24px 0 6px">'+escapeHtml(room.room)+'</h2>'+
-    '<ul style="padding-left:20px;margin:0">'+room.tasks.map(([task,cadence])=>
-      '<li>'+escapeHtml(task)+(cadence==='Routine'?'':' <b>('+escapeHtml(cadence)+')</b>')+'</li>'
-    ).join('')+'</ul>'
+    '<ul style="padding-left:20px;margin:0">'+room.tasks.map(([task,frequency])=>{
+      const cadence=sampleFrequency(room.room,task,frequency);
+      return '<li>'+escapeHtml(task)+(cadence==='Routine'?'':' <b>('+escapeHtml(cadence)+')</b>')+'</li>';
+    }).join('')+'</ul>'
   ).join('');
   return {
     ...(pdf?{attachments:[pdf]}:{}),
@@ -46,7 +47,9 @@ export async function sendScope(req:Request, contact:Contact, address:string, fa
     // substitute the main site's inline fallback when portal signing failed.
     if(calculatorOrigin(req)&&!message.attachments?.length)return false;
     // Limit repeats across submissions, including uncertain provider receipts. Store no contact fields.
-    const key=createHash('sha256').update(['pdf-v1',new Date().toISOString().slice(0,10),scopeExample(facility).key,email].join('|')).digest('hex');
+    // The version identifies a new sample, not a new token on every signed link.
+    // Old deploys and their receipts keep the original pdf-v1 namespace.
+    const key=createHash('sha256').update(['pdf-v'+sampleVersion,new Date().toISOString().slice(0,10),scopeExample(facility).key,email].join('|')).digest('hex');
     const store=getStore({name:'rangel-scope-receipts',consistency:'strong'});
     const lock=await store.set(key,'pending',{onlyIfNew:true});
     if (!lock.modified) return (await store.get(key,{type:'text'}))==='accepted';

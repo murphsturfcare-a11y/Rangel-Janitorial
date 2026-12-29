@@ -1,0 +1,158 @@
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import office from '../../netlify/functions/rangel-office.mjs';
+vi.mock('../../netlify/lib/connection',()=>({
+ matches:(key:string,role:string)=>key==='test-bridge'&&role==='office',
+ initialize:vi.fn(),settings:vi.fn()
+}));
+const base='https://services.leadconnectorhq.com';
+const fetcher=vi.fn<typeof fetch>();
+const location='test-office';
+const env={GHL_LOCATION_ID:location,GHL_API_KEY:'test-token',SITE_NAME:'rngl'};
+const contact={id:'contact-101',locationId:location,email:'Buyer@Example.org ',dnd:false};
+const stages=['New Lead','Contacted','Consultation or Site Visit Scheduled','Walkthrough Held','Bid Sent','Follow Up','Closed Won','Closed Lost'];
+const pipeline={id:'sales-pipeline',name:'Commercial Cleaning Customer Journey',locationId:location,
+ stages:stages.map((name,i)=>({id:'stage-'+i,name}))};
+const sale={ref:'ABCD1234',email:'buyer@example.org',contact:contact.id,location,building:'Example Office',phase:'new',amount:0};
+const record={id:'opportunity-101',locationId:location,pipelineId:pipeline.id,pipelineStageId:'stage-0',
+ contactId:contact.id,status:'open',monetaryValue:0,name:'Rangel | Example Office | ABCD1234'};
+const near={...record,id:'opportunity-102',name:'Same contact, different building'};
+const health={action:'pipeline-health'};
+const sync=(body:object=sale)=>({action:'sales-sync',body});
+const invoke=(request:object,key='test-bridge')=>office(new Request('https://rangeljanitorial.com/.netlify/functions/rangel-office',
+ {method:'POST',headers:{'X-Rangel-Office':key},body:JSON.stringify(request)}));
+async function run(request:object){
+ const response=await invoke(request);
+ expect(response.status).toBe(200);
+ expect(response.headers.get('cache-control')).toContain('no-store');
+ const result=await response.json();
+ expect(JSON.stringify(result)).not.toMatch(/@|Example Office|test-office|contact-101|sensitive|sales-pipeline/);
+ return result;
+}
+function next(data:object,status=200){fetcher.mockResolvedValueOnce(Response.json(data,{status}));}
+function page(rows:object[]){next({opportunities:rows,meta:{total:rows.length}});}
+function start(c:object=contact,p:object=pipeline){next({contact:c});next({pipelines:[p]});}
+function writes(){return fetcher.mock.calls.filter(([,init])=>init?.method!=='GET');}
+function data(){return JSON.parse(String(writes()[0]?.[1]?.body));}
+
+describe('isolated sales bridge with all provider traffic mocked',()=>{
+ beforeEach(()=>{
+  fetcher.mockReset().mockRejectedValue(Error('Unexpected call'));
+  vi.stubGlobal('fetch',fetcher);
+  vi.stubGlobal('Netlify',{env:{get:(key:keyof typeof env)=>env[key]}});
+ });
+ afterEach(()=>vi.unstubAllGlobals());
+ it('requires the office token and rejects extra paths or location overrides',async()=>{
+  for(const request of [health,sync()]){
+   expect((await invoke(request,'bad')).status).toBe(403);
+   expect((await invoke({...request,path:'/contacts'})).status).toBe(403);
+  }
+  expect((await invoke({...health,body:{location:'another'}})).status).toBe(403);
+  for(const changes of [{location:'other-office'},{ref:'ABCD'},{ref:'../../path'},{phase:'delete'},
+    {contact:'bad/url'},{opportunity:''},{building:'QA | hijack'},{email:'bad,address@example.org'},
+    {status:'won'},{amount:-1},{phase:'bid',amount:12.345},{phase:'won',amount:0},{phase:'new',amount:20}]){
+   expect(await run(sync({...sale,...changes}))).toEqual({ok:false,error:'invalid-sale'});
+  }
+  expect(fetcher).not.toHaveBeenCalled();
+ });
+ it('reads pipeline names and stages only, retaining the provider status code',async()=>{
+  next({pipelines:[{...pipeline,privateField:'sensitive'}]});
+  expect(await run(health)).toEqual({status:200,pipelines:[{name:pipeline.name,stages}]});
+  expect(fetcher).toHaveBeenCalledWith(base+'/opportunities/pipelines?locationId='+location,
+    expect.objectContaining({method:'GET',redirect:'error',headers:expect.objectContaining({Version:'v3'})}));
+  next({pipelines:[{...pipeline,locationId:undefined}]});
+  expect(await run(health)).toEqual({status:200,pipelines:[{name:pipeline.name,stages}]});
+  next({message:'sensitive'},401);
+  expect(await run(health)).toEqual({status:401,pipelines:[]});
+  for(const changes of [{locationId:'foreign'},{name:'sensitive@example.org'}]){
+   next({pipelines:[{...pipeline,...changes}]});
+   expect(await run(health)).toEqual({status:502,pipelines:[]});
+  }
+  expect(writes()).toHaveLength(0);
+ });
+ it('fails closed on unverifiable contact or suppression',async()=>{
+  for(const changes of [{id:'wrong-101'},{locationId:'other'},{email:'other@example.org'},{dnd:true},{dnd:undefined},
+    {dndSettings:{Email:{status:'active'}}},{dndSettings:{all:{status:'permanent'}}}]){
+   next({contact:{...contact,...changes}});
+   expect(await run(sync())).toMatchObject({ok:false});
+  }
+  expect(writes()).toHaveLength(0);
+ });
+ it('does not guess a pipeline, stage, or incomplete search page',async()=>{
+  next({contact});next({message:'sensitive'},403);
+  expect(await run(sync())).toEqual({ok:false,error:'pipeline-read-403'});
+  for(const pipelines of [[{...pipeline,name:'Other'}],[pipeline,{...pipeline,id:'copy-pipeline'}]]){
+   next({contact});next({pipelines});
+   expect(await run(sync())).toEqual({ok:false,error:'pipeline-mismatch'});
+  }
+  start(contact,{...pipeline,stages:[...pipeline.stages,{id:'stage-copy',name:stages[0]}]});page([]);
+  expect(await run(sync())).toEqual({ok:false,error:'stage-mismatch'});
+  for(const bad of [{opportunities:[],meta:{total:1}},{opportunities:[],meta:{total:0,nextPageUrl:'sensitive'}},
+   {opportunities:[{...record,contactId:'wrong-contact'}],meta:{total:1}}]){
+   start();next(bad);expect(await run(sync())).toEqual({ok:false,error:'search-incomplete'});
+  }
+  expect(writes()).toHaveLength(0);
+ });
+ it('creates one new reference, preserving other buildings, and reads back the committed record',async()=>{
+  start();page([near]);next({opportunity:{id:record.id}},201);next({opportunity:record});
+  expect(await run(sync())).toEqual({ok:true,opportunity:record.id,stage:stages[0]});
+  expect(String(fetcher.mock.calls[2][0])).toBe(base+'/opportunities/search?locationId=test-office&pipelineId=sales-pipeline&contactId=contact-101&status=all&limit=100');
+  expect(writes()).toHaveLength(1);
+  expect(writes()[0][0]).toBe(base+'/opportunities/');
+  expect(writes()[0][1]?.method).toBe('POST');
+  expect(data()).toEqual({...record,id:undefined});
+  expect(fetcher.mock.calls[4][0]).toBe(base+'/opportunities/'+record.id);
+ });
+ it('reuses a matching reference without an unnecessary write or touching unrelated records',async()=>{
+  start();page([near,record]);next({opportunity:record});
+  expect(await run(sync())).toEqual({ok:true,opportunity:record.id,stage:stages[0]});
+  start();page([record,{...record,id:'different-id'}]);
+  expect(await run(sync())).toEqual({ok:false,error:'opportunity-conflict'});
+  start();page([{...record,name:'Different | ABCD1234'}]);
+  expect(await run(sync())).toEqual({ok:false,error:'opportunity-conflict'});
+  expect(writes()).toHaveLength(0);
+ });
+ it('pins the opportunity, pipeline, location, reference, status and contact before updating',async()=>{
+  for(const patch of [{id:'other-101'},{name:'Rangel | Other | 1234AAAA'},{pipelineId:'other-pipeline'},
+    {contactId:'other-buyer'},{locationId:'other-location'},{status:'won'},{status:'lost'}]){
+   start();next({opportunity:{...record,...patch}});
+   expect(await run(sync({...sale,phase:'contacted',opportunity:record.id}))).toMatchObject({ok:false});
+  }
+  expect(writes()).toHaveLength(0);
+ });
+ it.each(['contacted','scheduled','held','bid','follow','won','lost'])('writes and verifies phase %s',async phase=>{
+  const amount=['bid','follow','won','lost'].includes(phase)?1150.32:0;
+  const index=['new','contacted','scheduled','held','bid','follow','won','lost'].indexOf(phase);
+  const expected={status:['won','lost'].includes(phase)?phase:'open',monetaryValue:amount,pipelineStageId:'stage-'+index};
+  start();next({opportunity:record});next({opportunity:{id:record.id}});next({opportunity:{...record,...expected}});
+  expect(await run(sync({...sale,phase,amount,opportunity:record.id}))).toEqual({ok:true,opportunity:record.id,stage:stages[index]});
+  expect(writes()).toHaveLength(1);
+  expect(writes()[0][1]?.method).toBe('PUT');
+  expect(fetcher.mock.calls.some(([url])=>String(url).includes('/opportunities/search'))).toBe(false);
+  expect(data()).toEqual(expected);
+ });
+ it('allows abandoned only for a matching, labeled, previously linked internal test',async()=>{
+  const request={...sale,building:'TEST QA Office Sacramento',email:'info@tothemaxmedia.com',phase:'abandoned',opportunity:record.id};
+  for(const patch of [{email:sale.email},{building:'Office'},{opportunity:undefined}]){
+   expect(await run(sync({...request,...patch}))).toEqual({ok:false,error:'invalid-sale'});
+  }
+  const qa={...contact,email:request.email};
+  start(qa);next({opportunity:record});
+  expect(await run(sync(request))).toEqual({ok:false,error:'opportunity-mismatch'});
+  expect(writes()).toHaveLength(0);
+  const test={...record,name:'Rangel | TEST QA Office Sacramento | ABCD1234'};
+  start(qa);next({opportunity:test});next({opportunity:test});next({opportunity:{...test,status:'abandoned'}});
+  expect(await run(sync(request))).toEqual({ok:true,opportunity:record.id,stage:stages[0]});
+  expect(data()).toEqual({status:'abandoned',monetaryValue:0,pipelineStageId:record.pipelineStageId});
+ });
+ it('reports every unconfirmed write without retry or returning provider payloads',async()=>{
+  for(const patch of [{monetaryValue:99},{pipelineStageId:'stage-1'},{status:'won'},{contactId:'wrong-contact'}]){
+   start();page([]);next({opportunity:record});next({opportunity:{...record,...patch}});
+   expect(await run(sync())).toEqual({ok:false,uncertain:true,error:'verify-mismatch'});
+  }
+  start();page([]);next({message:'sensitive'},409);
+  expect(await run(sync())).toEqual({ok:false,uncertain:true,error:'opportunity-write-409'});
+  start();page([]);
+  expect(await run(sync())).toEqual({ok:false,uncertain:true,error:'write-unconfirmed'});
+  expect(writes()).toHaveLength(6);
+ });
+});

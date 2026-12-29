@@ -339,7 +339,8 @@ describe('requested fixed scope',()=>{
     expect(result.proposal.days).toBe(5);
     expect(fetchMock.mock.calls[1][0]).toBe('https://services.leadconnectorhq.com/conversations/messages');
     const mail=JSON.parse(String(fetchMock.mock.calls[1][1]?.body));
-    expect(mail.html).toContain('3 visits per week · $1,268 per month');
+    expect(mail.html).toContain('3 visits per week');
+    expect(mail.html).not.toContain('$');
     expect(mail.html).not.toMatch(/Jamie|jamie@|10,000|5 visits|\{\{/);
     for(const room of result.proposal.rooms) expect(mail.html).toContain(room.room.replaceAll('&','&amp;'));
     fetchMock.mockResolvedValueOnce(Response.json({contact}));
@@ -353,16 +354,19 @@ describe('requested fixed scope',()=>{
   });
   it('returns only the right customer PDF after the private portal accepts the receipt',async()=>{
     settings.RANGEL_INTAKE_TOKEN='fixture';
-    const pdf='https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-office.pdf?token=a.b.c';
+    const pdf='https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-v2-office.pdf?token=a.b.c';
     const {scopeMessage}=await import('../../netlify/lib/scope-mail');
-    expect(scopeMessage('Office',pdf.replace('rangel-sample-office','Office')).attachments).toBeUndefined();
+    expect(scopeMessage('Office',pdf.replace('rangel-sample-v2-office','Office')).attachments).toBeUndefined();
+    expect(scopeMessage('Office',pdf.replace('-v2-', '-')).attachments).toBeUndefined();
     expect(scopeMessage('Church',pdf).attachments).toBeUndefined();
     fetchMock.mockResolvedValueOnce(Response.json({contact})).mockResolvedValueOnce(Response.json({id:submissionId,sample:pdf})).mockResolvedValueOnce(Response.json({messageId:'sent'}));
     const result=await (await lead(request(body))).json();
     expect(result.scopeEmail).toBe('accepted');
     expect(JSON.stringify(result)).not.toContain('token=');
     const mail=JSON.parse(String(fetchMock.mock.calls[2][1]?.body));
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('X-Rangel-Sample-Version')).toBe('2');
     expect(mail.attachments).toEqual([pdf]);
+    expect(mail.html).not.toContain('$');
     expect(mail.html).toContain('Download the sample PDF');
     expect(mail.html).not.toMatch(/Jamie|jamie@|10,000|5 visits/);
   });
@@ -372,6 +376,31 @@ describe('requested fixed scope',()=>{
     expect(data).toMatchObject({success:true,scopeEmail:'unconfirmed'});
     expect(data.proposal.rooms.length).toBeGreaterThan(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+  it.each(['Office','Large Office [example]','Dealership','Restaurant','Retail','School','Church','Industrial','Medical / Dental'])('keeps all %s customer samples price-free and tied to the matching file', async facility=>{
+    const {scopeMessage}=await import('../../netlify/lib/scope-mail');
+    const kind=facility.startsWith('Large Office')?'office':facility==='Medical / Dental'?'medical':facility.toLowerCase();
+    const file='https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-v2-'+kind+'.pdf?token=a.b.c';
+    expect(scopeMessage(facility,file).attachments).toEqual([file]);
+    expect(scopeMessage(facility,file).html).not.toContain('$');
+    expect(scopeMessage(facility).html).not.toContain('$');
+  });
+  it('keeps the school hallway exception out of the standard each-visit list', async()=>{
+    const {scopeMessage}=await import('../../netlify/lib/scope-mail');
+    expect(scopeMessage('School').html).toContain('36 in. scrubber <b>(3 days a week)</b>');
+  });
+  it('deduplicates the new scope across signed tokens without reusing an older priced receipt', async()=>{
+    const {sendScope}=await import('../../netlify/lib/scope-mail');
+    const {createHash}=await import('node:crypto');
+    const day=new Date().toISOString().slice(0,10);
+    const old=createHash('sha256').update(['pdf-v1',day,'Office',valid.email].join('|')).digest('hex');
+    locks.set(old,'accepted');
+    fetchMock.mockResolvedValueOnce(Response.json({messageId:'accepted-v2'}));
+    const url='https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-v2-office.pdf?token=';
+    for(const token of ['one','two'])expect(await sendScope(request(body),contact,valid.email,'Office','fake',submissionId,url+token)).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(locks.get(old)).toBe('accepted');
+    expect(locks.size).toBe(2);
   });
   it.each(['Medical / Dental','Church','Industrial'])('omits contradictory terms for %s',async facility=>{
     const {scopeMessage}=await import('../../netlify/lib/scope-mail');
