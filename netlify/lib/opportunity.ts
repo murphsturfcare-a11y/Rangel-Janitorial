@@ -111,14 +111,19 @@ export async function salesSync(crm:Crm,location:string,body:unknown){
 
   let existing=b.opportunity;
   if(!existing){
-   // Account for every matching opportunity before creating. The full contact
+   // Request only this reference before creating. The full contact
    // may already have separate bookings and proposals for other buildings.
-   const query=new URLSearchParams({locationId:location,pipelineId:p.id,contactId:b.contact,status:'all',limit:'100'});
+   const query=new URLSearchParams({locationId:location,pipelineId:p.id,contactId:b.contact,status:'all',limit:'100',query:b.ref});
    const page=await crm('/opportunities/search?'+query,undefined,'v3');
    if(!obj(page)||page.error)return fail('search-read-'+code(page));
    const rows=page.opportunities;
-   if(!Array.isArray(rows)||!obj(page.meta)||page.meta.total!==rows.length||rows.length>100||page.meta.nextPage||
-     page.meta.nextPageUrl||!rows.every(r=>related(r,b,p)))return fail('search-incomplete');
+   // Some provider responses include a cursor even on the final page.
+   // Check the complete count rather than trusting or following that URL.
+   if(!Array.isArray(rows)||rows.length>=100||!obj(page.meta))return fail('search-incomplete');
+   const total=page.meta.total;
+   if(!(typeof total==='number'||typeof total==='string'&&/^\d+$/.test(total))||
+      Number(total)!==rows.length)return fail('search-incomplete');
+   if(!rows.every(r=>related(r,b,p)))return fail('search-identity');
    const hits=rows.filter(r=>r.name.toUpperCase().includes(b.ref));
    if(hits.length>1||hits.length&&!tagged(hits[0].name,b.ref))return fail('opportunity-conflict');
    existing=hits[0]?.id;
