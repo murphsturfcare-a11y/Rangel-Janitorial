@@ -70,10 +70,18 @@ describe('isolated sales bridge with all provider traffic mocked',()=>{
   expect(writes()).toHaveLength(0);
  });
  it('fails closed on unverifiable contact or suppression',async()=>{
-  for(const changes of [{id:'wrong-101'},{locationId:'other'},{email:'other@example.org'},{dnd:true},{dnd:undefined},
+  for(const changes of [{id:'wrong-101'},{locationId:'other'},{email:'other@example.org'},{dnd:true},{dnd:'false'},{dndSettings:{Email:'active'}},
     {dndSettings:{Email:{status:'active'}}},{dndSettings:{all:{status:'permanent'}}}]){
    next({contact:{...contact,...changes}});
    expect(await run(sync())).toMatchObject({ok:false});
+  }
+  expect(writes()).toHaveLength(0);
+ });
+ it('allows internal records with text-only DND, without changing preferences or sending',async()=>{
+  for(const dnd of [undefined,null,false]){
+   start({...contact,dnd,dndSettings:{SMS:{status:'permanent'},Email:{}}});
+   page([record]);next({opportunity:record});
+   expect(await run(sync())).toMatchObject({ok:true,opportunity:record.id});
   }
   expect(writes()).toHaveLength(0);
  });

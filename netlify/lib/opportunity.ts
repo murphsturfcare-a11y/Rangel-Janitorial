@@ -1,5 +1,3 @@
-import {screenPage} from './contact-screen';
-
 type Json=Record<string,unknown>;
 type Crm=(path:string,data?:object,version?:string,method?:'PUT')=>Promise<unknown>;
 type Stage={id:string;name:string};
@@ -91,9 +89,20 @@ export async function salesSync(crm:Crm,location:string,body:unknown){
   const raw=await crm('/contacts/'+b.contact);
   if(!obj(raw)||raw.error)return fail('contact-read-'+code(raw));
   const c=raw.contact;
-  const check=screenPage({contacts:[c],meta:{total:1}},location)?.items[0];
-  if(!obj(c)||!check||check.id!==b.contact||typeof c.email!=='string'||c.email.trim().toLowerCase()!==b.email.toLowerCase())return fail('contact-mismatch');
-  if(check.blocked)return fail('contact-restricted');
+  if(!obj(c)||c.id!==b.contact||c.locationId!==location||c._id!==undefined&&c._id!==c.id||
+   typeof c.email!=='string'||c.email.trim().toLowerCase()!==b.email.toLowerCase())return fail('contact-mismatch');
+  // The contact detail API may omit the global flag when only a channel
+  // preference is set. This is a CRM record, never permission for outreach.
+  if(c.dnd!=null&&c.dnd!==false)return fail('contact-restricted');
+  if(c.dndSettings!=null){
+   if(!obj(c.dndSettings))return fail('settings-unknown');
+   for(const [channel,setting] of Object.entries(c.dndSettings)){
+    if(!['email','all'].includes(channel.toLowerCase())||setting==null)continue;
+    if(!obj(setting))return fail('settings-unknown');
+    if(setting.status!=null&&setting.status!==''&&String(setting.status).toLowerCase()!=='inactive')
+     return fail('channel-restricted');
+   }
+  }
   const {status,pipelines}=await pipelineList(crm,location);
   if(status!==200)return fail('pipeline-read-'+status);
   const choices=pipelines.filter(p=>p.name===pipelineName);
