@@ -267,7 +267,8 @@ it('shows a printable room list only after a matching receipt, separating exampl
   expect(await screen.findByText('Classrooms')).toBeInTheDocument();
   expect(latestPayload('lead').scopeEmail).toBe(true);
   const sheet=within(screen.getByRole('article',{name:'Sample scope of work'}));
-  expect(sheet.getByText(/8,449 per month/)).toBeInTheDocument();
+  expect(sheet.getByText(/5 visits per week/)).toBeInTheDocument();
+  expect(sheet.queryByText(/\$/)).not.toBeInTheDocument();
   expect(sheet.queryByText(/3,960|10,000|Door handles|Prepared for/)).not.toBeInTheDocument();
   expect(screen.getByText('Monthly')).toBeInTheDocument();
   expect(screen.getByText(/on-site walkthrough is required/)).toBeInTheDocument();

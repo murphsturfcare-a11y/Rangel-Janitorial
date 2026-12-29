@@ -1,4 +1,5 @@
 import {settings} from './connection';
+import {sampleVersion} from '../../src/lib/scope-example';
 import type { Proposal } from '../../src/lib/proposal';
 import type { PricingEnvironment } from './cleaning-pricing';
 
@@ -16,7 +17,7 @@ async function receipt(row:RangelRequest, secret:string):Promise<{sample?:string
   try {
     const response = await fetch('https://ybydyeafnjduypzatpse.supabase.co/functions/v1/rangel-intake', {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5500),
-      headers: { 'Content-Type': 'application/json', 'X-Rangel-Token': secret },
+      headers: { 'Content-Type': 'application/json', 'X-Rangel-Token': secret, 'X-Rangel-Sample-Version': sampleVersion },
       body: JSON.stringify(row),
     });
     const result=response.ok?await response.json():null;

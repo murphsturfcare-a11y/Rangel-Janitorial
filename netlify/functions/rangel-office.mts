@@ -1,3 +1,4 @@
+import {pipelineHealth,salesSync} from '../lib/opportunity';
 import {maxEncodedBid,readBid,uploadBid} from '../lib/bid-attachment';
 import {screenQuery,screenPage} from '../lib/contact-screen';
 import {readAppointment} from '../lib/appointment-read';
@@ -22,16 +23,27 @@ export default async function office(req:Request){
   if(encoded>maxEncodedBid||raw.length-encoded>64000)return fail(413);
   if(action==='activate')return await initialize(token)?ok({linked:true}):fail();
   const key=env('GHL_API_KEY'),loc=env('GHL_LOCATION_ID');
-  if(!key||!loc||!id(loc))return fail(503);
+  if(!key||!loc||!id(loc)){
+   if(action==='pipeline-health')return ok({status:503,pipelines:[]});
+   if(action==='sales-sync')return ok({ok:false,error:'configuration-503'});
+   return fail(503);
+  }
   if(action==='bid-capability')return ok({bidPdf:true});
-  async function crm(route:string,data?:object,version='2021-07-28'){
-   const r=await fetch('https://services.leadconnectorhq.com'+route,{method:data?'POST':'GET',
+  async function crm(route:string,data?:object,version='2021-07-28',method?:'PUT'){
+   const r=await fetch('https://services.leadconnectorhq.com'+route,{method:method||(data?'POST':'GET'),
     headers:{Authorization:'Bearer '+key,Accept:'application/json','Content-Type':'application/json',Version:version},
     ...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(8500),redirect:'error'});
    if(!r.ok)return {error:r.status};
    return await r.json();
   }
   // Never forward caller-supplied URLs, headers, locations, or arbitrary provider bodies.
+  if(action==='pipeline-health'||action==='sales-sync'){
+   if(Object.keys(input).some(k=>k!=='action'&&k!=='body'))return fail();
+   if(action==='sales-sync')return ok(await salesSync(crm,loc,body));
+   if(body!==undefined&&(!body||typeof body!=='object'||Array.isArray(body)||
+      Object.keys(body).some(k=>k!=='location')||('location' in body&&body.location!==loc)))return fail();
+   return ok(await pipelineHealth(crm,loc));
+  }
   if(action==='contact-screen'){
    if(Object.keys(input).some(k=>k!=='action'&&k!=='body'))return fail();
    const query=screenQuery(body,loc);

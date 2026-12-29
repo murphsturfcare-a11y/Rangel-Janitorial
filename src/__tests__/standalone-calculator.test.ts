@@ -72,7 +72,7 @@ describe('Standalone calculator boundary',()=>{
  });
  it('holds the standalone sample when the signed PDF is missing or belongs to another facility',async()=>{
   const customer={id:'practice',email:body.email};
-  for(const file of [undefined,'https://example.test/file.pdf','https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-school.pdf?token=demo']){
+  for(const file of [undefined,'https://example.test/file.pdf','https://ybydyeafnjduypzatpse.supabase.co/storage/v1/object/sign/rangel-originals/rangel-sample-v2-school.pdf?token=demo']){
    expect(await sendScope(request('lead',body),customer,body.email,'Office','mock',submissionId,file)).toBe(false);
   }
   expect(upstream).not.toHaveBeenCalled();

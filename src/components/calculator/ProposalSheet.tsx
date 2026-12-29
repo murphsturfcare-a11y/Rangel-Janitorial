@@ -5,7 +5,7 @@ import { Printer, Phone } from 'lucide-react';
 import type { Proposal } from '@/lib/proposal';
 import styles from './ProposalSheet.module.css';
 
-import {scopeExample} from '@/lib/scope-example';
+import {scopeExample,sampleFrequency} from '@/lib/scope-example';
 
 export default function ProposalSheet({proposal:p, name, phone, phoneHref, reference, scopeEmail}: {
   proposal:Proposal | import('@/lib/bids').WalkScope; name:string; phone:string; phoneHref:string; reference:string; scopeEmail?:'accepted'|'unconfirmed';
@@ -41,10 +41,13 @@ export default function ProposalSheet({proposal:p, name, phone, phoneHref, refer
     {compare && <p aria-live="polite">{gaps} {gaps===1?'item':'items'} to review. Your choices stay on this page. Print a copy to share during the walkthrough.</p>}
     {p.rooms.map(r => <section key={r.room}>
       <h5>{r.room}</h5>
-      <ul>{r.tasks.map(([task, cadence],i) => <li key={i}><span>{task}</span>{cadence !== 'Routine' && <b>{cadence}</b>}
+      <ul>{r.tasks.map(([task, frequency],i) => {
+        const cadence=example?sampleFrequency(r.room,task,frequency):frequency;
+        return <li key={i}><span>{task}</span>{cadence !== 'Routine' && <b>{cadence}</b>}
         {compare && <select aria-label={r.room+' '+task+' coverage'} value={marks[r.room+i]||''} onChange={e=>mark({...marks,[r.room+i]:e.target.value})}>
           <option value="">Review</option><option>Covered</option><option>Missing</option><option>Unsure</option>
-        </select>}</li>)}</ul>
+        </select>}</li>;
+      })}</ul>
     </section>)}
     <p>Rangel Janitorial · <a href={phoneHref}>{phone}</a></p>
     {!example && <p>Your request was received. A walkthrough time still needs to be confirmed.</p>}

@@ -1,0 +1,141 @@
+import {screenPage} from './contact-screen';
+
+type Json=Record<string,unknown>;
+type Crm=(path:string,data?:object,version?:string,method?:'PUT')=>Promise<unknown>;
+type Stage={id:string;name:string};
+type Pipeline={id:string;name:string;stages:Stage[]};
+const pipelineName='Commercial Cleaning Customer Journey';
+const phases=['new','contacted','scheduled','held','bid','follow','won','lost','abandoned'] as const;
+type Phase=typeof phases[number];
+type Sale={ref:string;location:string;contact:string;email:string;building:string;phase:Phase;amount:number;opportunity?:string};
+const obj=(v:unknown):v is Json=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const id=(v:unknown):v is string=>typeof v==='string'&&/^[a-zA-Z0-9_-]{5,90}$/.test(v);
+const text=(v:unknown):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=180&&!/[<>@\p{Cc}]|https?:\/\//iu.test(v);
+const label=(v:unknown):v is string=>text(v)&&!/(?:\d[ .()-]*){7}/.test(v);
+const internal=(v:string)=>/^TEST QA .+/i.test(v.trim());
+function valid(v:unknown,location:string):v is Sale {
+ return obj(v)&&v.location===location&&id(location)&&id(v.contact)&&
+  Object.keys(v).every(k=>['location','ref','contact','email','building','phase','amount','opportunity'].includes(k))&&
+  typeof v.ref==='string'&&/^[A-F0-9]{8}$/.test(v.ref)&&text(v.building)&&!v.building.includes('|')&&
+  typeof v.email==='string'&&v.email.length<=254&&/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(v.email)&&
+  typeof v.amount==='number'&&Number.isSafeInteger(Math.round(v.amount*100))&&v.amount>=0&&Math.round(v.amount*100)/100===v.amount&&
+  (v.opportunity===undefined||id(v.opportunity))&&phases.some(p=>p===v.phase)&&
+  (!['bid','follow','won'].includes(String(v.phase))||v.amount>0)&&
+  (!['new','contacted','scheduled','held','abandoned'].includes(String(v.phase))||v.amount===0)&&
+  (v.phase!=='abandoned'||!!v.opportunity&&v.email.toLowerCase()==='info@tothemaxmedia.com'&&internal(v.building));
+}
+function code(response:unknown){
+ const status=obj(response)?response.error:undefined;
+ return typeof status==='number'&&Number.isInteger(status)&&status>=400&&status<=599?status:502;
+}
+async function pipelineList(crm:Crm,location:string):Promise<{status:number;pipelines:Pipeline[]}>{
+ const invalid={status:502,pipelines:[]};
+ try {
+  const raw=await crm('/opportunities/pipelines?locationId='+location,undefined,'v3');
+  if(!obj(raw)||raw.error||!Array.isArray(raw.pipelines)||raw.locationId!==undefined&&raw.locationId!==location)return {status:code(raw),pipelines:[]};
+  const pipelines:Pipeline[]=[];
+  for(const p of raw.pipelines){
+   if(!obj(p)||!id(p.id)||p.locationId!==undefined&&p.locationId!==location||!label(p.name)||!Array.isArray(p.stages))return invalid;
+   const stages:Stage[]=[];
+   for(const s of p.stages){
+    if(!obj(s)||!id(s.id)||!label(s.name)||stages.some(v=>v.id===s.id))return invalid;
+    stages.push({id:s.id,name:s.name});
+   }
+   if(pipelines.some(v=>v.id===p.id))return invalid;
+   pipelines.push({name:p.name,id:p.id,stages});
+  }
+  return {status:200,pipelines};
+ }catch{return invalid;}
+}
+export async function pipelineHealth(crm:Crm,location:string){
+ const {status,pipelines}=await pipelineList(crm,location);
+ return {status,pipelines:pipelines.map(p=>({name:p.name,stages:p.stages.map(s=>s.name)}))};
+}
+const stageNames:Record<Exclude<Phase,'abandoned'>,string[]>={
+ new:['new lead','new leads','new inquiry','new'],
+ contacted:['contacted','initial contact','contact made'],
+ scheduled:['consultation or site visit scheduled','walkthrough scheduled','walkthrough booked','appointment scheduled','appointment booked'],
+ held:['consultation or site visit completed','walkthrough completed','walkthrough held','appointment completed','appointment held'],
+ bid:['bid sent','proposal sent','quote sent','estimate sent'],
+ follow:['follow up','proposal follow up','bid follow up','quote follow up'],
+ won:['won','closed won','contract signed'],lost:['lost','closed lost']
+};
+function stageFor(pipeline:Pipeline,phase:Phase,prior?:Json){
+ if(phase==='abandoned')return pipeline.stages.find(s=>s.id===prior?.pipelineStageId);
+ const matches=pipeline.stages.filter(s=>stageNames[phase].includes(s.name.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
+ if(!matches.length&&(phase==='won'||phase==='lost'))return pipeline.stages.find(s=>s.id===prior?.pipelineStageId);
+ return matches.length===1?matches[0]:undefined;
+}
+function related(v:unknown,b:Sale,p:Pipeline):v is Json & {id:string;name:string}{
+ return obj(v)&&id(v.id)&&v.locationId===b.location&&v.pipelineId===p.id&&v.contactId===b.contact&&
+   typeof v.name==='string'&&(!obj(v.contact)||v.contact.id===undefined||v.contact.id===b.contact);
+}
+function tagged(name:string,ref:string){
+ return name.startsWith('Rangel | ')&&name.endsWith(' | '+ref)&&name.split('|').length===3;
+}
+
+// Never forward inbound paths or provider response data. No contact update,
+// workflow enrollment, upsert by contact or automatic retry after a write.
+export async function salesSync(crm:Crm,location:string,body:unknown){
+ let writing=false;
+ const fail=(error:string)=>({ok:false,error,...(writing?{uncertain:true}:{})});
+ if(!valid(body,location))return fail('invalid-sale');
+ const b=body;
+ try{
+  const raw=await crm('/contacts/'+b.contact);
+  if(!obj(raw)||raw.error)return fail('contact-read-'+code(raw));
+  const c=raw.contact;
+  const check=screenPage({contacts:[c],meta:{total:1}},location)?.items[0];
+  if(!obj(c)||!check||check.id!==b.contact||typeof c.email!=='string'||c.email.trim().toLowerCase()!==b.email.toLowerCase())return fail('contact-mismatch');
+  if(check.blocked)return fail('contact-restricted');
+  const {status,pipelines}=await pipelineList(crm,location);
+  if(status!==200)return fail('pipeline-read-'+status);
+  const choices=pipelines.filter(p=>p.name===pipelineName);
+  if(choices.length!==1)return fail('pipeline-mismatch');
+  const p=choices[0];
+
+  let existing=b.opportunity;
+  if(!existing){
+   // Account for every matching opportunity before creating. The full contact
+   // may already have separate bookings and proposals for other buildings.
+   const query=new URLSearchParams({locationId:location,pipelineId:p.id,contactId:b.contact,status:'all',limit:'100'});
+   const page=await crm('/opportunities/search?'+query,undefined,'v3');
+   if(!obj(page)||page.error)return fail('search-read-'+code(page));
+   const rows=page.opportunities;
+   if(!Array.isArray(rows)||!obj(page.meta)||page.meta.total!==rows.length||rows.length>100||page.meta.nextPage||
+     page.meta.nextPageUrl||!rows.every(r=>related(r,b,p)))return fail('search-incomplete');
+   const hits=rows.filter(r=>r.name.toUpperCase().includes(b.ref));
+   if(hits.length>1||hits.length&&!tagged(hits[0].name,b.ref))return fail('opportunity-conflict');
+   existing=hits[0]?.id;
+  }
+  const read=(ref:string)=>crm('/opportunities/'+ref,undefined,'v3');
+  let prior:Json|undefined;
+  if(existing){
+   const before=await read(existing);
+   if(!obj(before)||before.error)return fail('opportunity-read-'+code(before));
+   const old=before.opportunity;
+   if(!related(old,b,p)||old.id!==existing||!tagged(old.name,b.ref)||!p.stages.some(s=>s.id===old.pipelineStageId)||
+     b.phase==='abandoned'&&!internal(old.name.split('|')[1]))return fail('opportunity-mismatch');
+   prior=old;
+  }
+  const stage=stageFor(p,b.phase,prior);
+  if(!stage)return fail('stage-mismatch');
+  const state=['won','lost','abandoned'].includes(b.phase)?b.phase:'open';
+  const matches=(value:Json)=>value.pipelineStageId===stage.id&&value.status===state&&value.monetaryValue===b.amount;
+  const success=(opportunity:string)=>({ok:true,opportunity,stage:stage.name});
+  if(existing&&prior&&matches(prior))return success(existing);
+  if(prior&&prior.status!=='open')return fail('already-closed');
+  const change={pipelineStageId:stage.id,status:state,monetaryValue:b.amount};
+  writing=true;
+  const result=existing?await crm('/opportunities/'+existing,change,'v3','PUT'):
+   await crm('/opportunities/',{...change,contactId:b.contact,locationId:location,pipelineId:p.id,name:'Rangel | '+b.building.trim()+' | '+b.ref},'v3');
+  if(!obj(result)||result.error)return fail('opportunity-write-'+code(result));
+  const ref=obj(result.opportunity)?result.opportunity.id:undefined;
+  if(!id(ref)||existing&&ref!==existing)return fail('opportunity-unconfirmed');
+  const after=await read(ref);
+  if(!obj(after)||after.error)return fail('verify-read-'+code(after));
+  const saved=after.opportunity;
+  if(!related(saved,b,p)||saved.id!==ref||!tagged(saved.name,b.ref)||!matches(saved))return fail('verify-mismatch');
+  return success(ref);
+ }catch{return fail(writing?'write-unconfirmed':'read-unavailable');}
+}
