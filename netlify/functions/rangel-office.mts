@@ -33,6 +33,13 @@ export default async function office(req:Request){
    const r=await fetch('https://services.leadconnectorhq.com'+route,{method:method||(data?'POST':'GET'),
     headers:{Authorization:'Bearer '+key,Accept:'application/json','Content-Type':'application/json',Version:version},
     ...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(8500),redirect:'error'});
+   if(r.status===400&&action==='sales-sync'&&route==='/opportunities/'&&data&&!method){
+    const rejection=await r.json().catch(()=>null);
+    // No provider messages or existing deal IDs should ever leave this bridge.
+    if(rejection?.code==='OPPORTUNITY_NO_DUPLICATE'||rejection?.code==='OPPORTUNITY_NO_OWNER_PERMISSION'){
+     return {error:400,reason:rejection.code};
+    }
+   }
    if(!r.ok)return {error:r.status};
    return await r.json();
   }

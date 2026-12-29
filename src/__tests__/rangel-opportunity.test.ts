@@ -173,6 +173,17 @@ describe('isolated sales bridge with all provider traffic mocked',()=>{
   expect(await run(sync(request))).toEqual({ok:true,opportunity:record.id,stage:stages[0]});
   expect(data()).toEqual({status:'abandoned',monetaryValue:0,pipelineStageId:record.pipelineStageId});
  });
+ it.each([['OPPORTUNITY_NO_DUPLICATE','duplicate-policy'],['OPPORTUNITY_NO_OWNER_PERMISSION','pipeline-owner']])(
+  'reports an explicit %s rejection without taking over a previous deal',async (code,error)=>{
+   start();page([]);next({code,message:'sensitive',meta:{existingId:near.id}},400);
+   expect(await run(sync())).toEqual({ok:false,error});
+   expect(writes()).toHaveLength(1);
+   expect(writes()[0][1]?.method).toBe('POST');
+ });
+ it('holds unrecognized failures for manual inspection',async()=>{
+   start();page([]);next({code:'sensitive',meta:{existingId:near.id}},400);
+   expect(await run(sync())).toEqual({ok:false,uncertain:true,error:'opportunity-write-400'});
+ });
  it('reports every unconfirmed write without retry or returning provider payloads',async()=>{
   for(const patch of [{monetaryValue:99},{pipelineStageId:'stage-1'},{status:'won'},{contactId:'wrong-contact'}]){
    start();page([]);next({opportunity:record});next({opportunity:{...record,...patch}});
