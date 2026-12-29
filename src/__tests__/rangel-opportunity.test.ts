@@ -94,16 +94,27 @@ describe('isolated sales bridge with all provider traffic mocked',()=>{
   }
   start(contact,{...pipeline,stages:[...pipeline.stages,{id:'stage-copy',name:stages[0]}]});page([]);
   expect(await run(sync())).toEqual({ok:false,error:'stage-mismatch'});
-  for(const bad of [{opportunities:[],meta:{total:1}},{opportunities:[],meta:{total:0,nextPageUrl:'sensitive'}},
-   {opportunities:[{...record,contactId:'wrong-contact'}],meta:{total:1}}]){
+  for(const bad of [{opportunities:[],meta:{total:1}},{opportunities:[],meta:{nextPageUrl:'sensitive'}},
+   {opportunities:[],meta:{total:null}}]){
    start();next(bad);expect(await run(sync())).toEqual({ok:false,error:'search-incomplete'});
   }
   expect(writes()).toHaveLength(0);
  });
+ it('refuses another contact even when a search matches the reference',async()=>{
+  start();page([{...record,contactId:'wrong-contact'}]);
+  expect(await run(sync())).toEqual({ok:false,error:'search-identity'});
+  expect(writes()).toHaveLength(0);
+ });
+ it('uses the complete count for a reference-filtered result, ignoring unused page cursors',async()=>{
+  start();next({opportunities:[record],meta:{total:'1',nextPageUrl:'untrusted',nextPage:2}});next({opportunity:record});
+  expect(await run(sync())).toMatchObject({ok:true,opportunity:record.id});
+  expect(writes()).toHaveLength(0);
+  expect(fetcher.mock.calls.every(([url])=>String(url).startsWith(base+'/'))).toBe(true);
+ });
  it('creates one new reference, preserving other buildings, and reads back the committed record',async()=>{
   start();page([near]);next({opportunity:{id:record.id}},201);next({opportunity:record});
   expect(await run(sync())).toEqual({ok:true,opportunity:record.id,stage:stages[0]});
-  expect(String(fetcher.mock.calls[2][0])).toBe(base+'/opportunities/search?locationId=test-office&pipelineId=sales-pipeline&contactId=contact-101&status=all&limit=100');
+  expect(String(fetcher.mock.calls[2][0])).toBe(base+'/opportunities/search?locationId=test-office&pipelineId=sales-pipeline&contactId=contact-101&status=all&limit=100&query=ABCD1234');
   expect(writes()).toHaveLength(1);
   expect(writes()[0][0]).toBe(base+'/opportunities/');
   expect(writes()[0][1]?.method).toBe('POST');
