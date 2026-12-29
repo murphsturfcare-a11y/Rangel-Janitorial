@@ -130,6 +130,16 @@ describe('isolated sales bridge with all provider traffic mocked',()=>{
   expect(fetcher.mock.calls.some(([url])=>String(url).includes('/opportunities/search'))).toBe(false);
   expect(data()).toEqual(expected);
  });
+ it.each([['new',0],['contacted',4],['scheduled',5],['held',4],['bid',6],['follow',7],['won',8],['lost',0]] as const)(
+  'matches the live Rangel journey for %s',async (phase,i)=>{
+   const labels=['Prospects','Follow -UP Call','Cold Call - Interested','Follow-up Email Sent','Warm Lead',
+    'Consultation or Site Visit Scheduled','Proposal Sent','Negotiation and Follow-up','Closed - Won','Service Started','Ongoing Customer Relationship'];
+   const amount=['bid','follow','won','lost'].includes(phase)?2574:0;
+   const updated={...record,status:['won','lost'].includes(phase)?phase:'open',monetaryValue:amount,pipelineStageId:'stage-'+i};
+   start(contact,{...pipeline,stages:labels.map((name,k)=>({id:'stage-'+k,name}))});
+   next({opportunity:record});next({opportunity:{id:record.id}});next({opportunity:updated});
+   expect(await run(sync({...sale,phase,amount,opportunity:record.id}))).toEqual({ok:true,opportunity:record.id,stage:labels[i]});
+  });
  it('allows abandoned only for a matching, labeled, previously linked internal test',async()=>{
   const request={...sale,building:'TEST QA Office Sacramento',email:'info@tothemaxmedia.com',phase:'abandoned',opportunity:record.id};
   for(const patch of [{email:sale.email},{building:'Office'},{opportunity:undefined}]){
