@@ -149,6 +149,12 @@ export async function salesSync(crm:Crm,location:string,body:unknown){
   writing=true;
   const result=existing?await crm('/opportunities/'+existing,change,'v3','PUT'):
    await crm('/opportunities/',{...change,contactId:b.contact,locationId:location,pipelineId:p.id,name:'Rangel | '+b.building.trim()+' | '+b.ref},'v3');
+  if(!existing&&obj(result)&&result.error===400){
+   // An explicit provider refusal is safe to revisit after the policy is fixed.
+   // In particular, never adopt an old deal for another building.
+   if(result.reason==='OPPORTUNITY_NO_DUPLICATE')return {ok:false,error:'duplicate-policy'};
+   if(result.reason==='OPPORTUNITY_NO_OWNER_PERMISSION')return {ok:false,error:'pipeline-owner'};
+  }
   if(!obj(result)||result.error)return fail('opportunity-write-'+code(result));
   const ref=obj(result.opportunity)?result.opportunity.id:undefined;
   if(!id(ref)||existing&&ref!==existing)return fail('opportunity-unconfirmed');
