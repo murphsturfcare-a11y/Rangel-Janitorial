@@ -52,17 +52,23 @@ export async function pipelineHealth(crm:Crm,location:string){
  return {status,pipelines:pipelines.map(p=>({name:p.name,stages:p.stages.map(s=>s.name)}))};
 }
 const stageNames:Record<Exclude<Phase,'abandoned'>,string[]>={
- new:['new lead','new leads','new inquiry','new'],
- contacted:['contacted','initial contact','contact made'],
+ new:['prospects','new lead','new leads','new inquiry','new'],
+ contacted:['warm lead','contacted','initial contact','contact made'],
  scheduled:['consultation or site visit scheduled','walkthrough scheduled','walkthrough booked','appointment scheduled','appointment booked'],
  held:['consultation or site visit completed','walkthrough completed','walkthrough held','appointment completed','appointment held'],
  bid:['bid sent','proposal sent','quote sent','estimate sent'],
- follow:['follow up','proposal follow up','bid follow up','quote follow up'],
+ follow:['negotiation and follow up','follow up','proposal follow up','bid follow up','quote follow up'],
  won:['won','closed won','contract signed'],lost:['lost','closed lost']
 };
 function stageFor(pipeline:Pipeline,phase:Phase,prior?:Json){
  if(phase==='abandoned')return pipeline.stages.find(s=>s.id===prior?.pipelineStageId);
  const matches=pipeline.stages.filter(s=>stageNames[phase].includes(s.name.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()));
+ // This office has no completed visit column. Do not fake another booking
+ // or say a proposal was sent before the operator actually sends it.
+ if(!matches.length&&phase==='held'){
+  const qualified=pipeline.stages.filter(s=>s.name.trim().toLowerCase()==='warm lead');
+  return qualified.length===1?qualified[0]:undefined;
+ }
  if(!matches.length&&(phase==='won'||phase==='lost'))return pipeline.stages.find(s=>s.id===prior?.pipelineStageId);
  return matches.length===1?matches[0]:undefined;
 }
