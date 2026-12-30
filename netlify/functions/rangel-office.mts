@@ -1,4 +1,4 @@
-import {pipelineHealth,salesSync} from '../lib/opportunity';
+import {pipelineHealth,salesCheck,salesSync} from '../lib/opportunity';
 import {maxEncodedBid,readBid,uploadBid} from '../lib/bid-attachment';
 import {screenQuery,screenPage} from '../lib/contact-screen';
 import {readAppointment} from '../lib/appointment-read';
@@ -19,13 +19,14 @@ export default async function office(req:Request){
   const {action,token,path,body}=input;
   // Separate action so an older bridge can never send a bid without its PDF.
   const isBid=action==='bid-email';
+  const isSale=action==='sales-sync'||action==='sales-check';
   const encoded=isBid&&typeof body?.bidPdf?.base64==='string'?body.bidPdf.base64.length:0;
   if(encoded>maxEncodedBid||raw.length-encoded>64000)return fail(413);
   if(action==='activate')return await initialize(token)?ok({linked:true}):fail();
   const key=env('GHL_API_KEY'),loc=env('GHL_LOCATION_ID');
   if(!key||!loc||!id(loc)){
    if(action==='pipeline-health')return ok({status:503,pipelines:[]});
-   if(action==='sales-sync')return ok({ok:false,error:'configuration-503'});
+   if(isSale)return ok({ok:false,error:'configuration-503'});
    return fail(503);
   }
   if(action==='bid-capability')return ok({bidPdf:true});
@@ -44,8 +45,9 @@ export default async function office(req:Request){
    return await r.json();
   }
   // Never forward caller-supplied URLs, headers, locations, or arbitrary provider bodies.
-  if(action==='pipeline-health'||action==='sales-sync'){
+  if(action==='pipeline-health'||isSale){
    if(Object.keys(input).some(k=>k!=='action'&&k!=='body'))return fail();
+   if(action==='sales-check')return ok(await salesCheck(crm,loc,body));
    if(action==='sales-sync')return ok(await salesSync(crm,loc,body));
    if(body!==undefined&&(!body||typeof body!=='object'||Array.isArray(body)||
       Object.keys(body).some(k=>k!=='location')||('location' in body&&body.location!==loc)))return fail();

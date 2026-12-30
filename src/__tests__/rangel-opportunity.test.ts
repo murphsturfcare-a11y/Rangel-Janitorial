@@ -18,6 +18,7 @@ const record={id:'opportunity-101',locationId:location,pipelineId:pipeline.id,pi
 const near={...record,id:'opportunity-102',name:'Same contact, different building'};
 const health={action:'pipeline-health'};
 const sync=(body:object=sale)=>({action:'sales-sync',body});
+const check=(body:object=sale)=>({action:'sales-check',body});
 const invoke=(request:object,key='test-bridge')=>office(new Request('https://rangeljanitorial.com/.netlify/functions/rangel-office',
  {method:'POST',headers:{'X-Rangel-Office':key},body:JSON.stringify(request)}));
 async function run(request:object){
@@ -42,7 +43,7 @@ describe('isolated sales bridge with all provider traffic mocked',()=>{
  });
  afterEach(()=>vi.unstubAllGlobals());
  it('requires the office token and rejects extra paths or location overrides',async()=>{
-  for(const request of [health,sync()]){
+  for(const request of [health,sync(),check()]){
    expect((await invoke(request,'bad')).status).toBe(403);
    expect((await invoke({...request,path:'/contacts'})).status).toBe(403);
   }
@@ -129,6 +130,76 @@ describe('isolated sales bridge with all provider traffic mocked',()=>{
   start();page([{...record,name:'Different | ABCD1234'}]);
   expect(await run(sync())).toEqual({ok:false,error:'opportunity-conflict'});
   expect(writes()).toHaveLength(0);
+ });
+ it('checks without any mutation for absent, exact, mismatched and linked records',async()=>{
+  start();page([near]);
+  expect(await run(check())).toEqual({ok:false,error:'opportunity-missing'});
+  start();page([record]);next({opportunity:record});
+  expect(await run(check())).toEqual({ok:true,opportunity:record.id,stage:stages[0]});
+  start();next({opportunity:record});
+  expect(await run(check({...sale,phase:'bid',amount:2574,opportunity:record.id}))).toEqual({ok:false,error:'opportunity-drift'});
+  start();next({opportunity:record});
+  expect(await run(check({...sale,opportunity:record.id}))).toEqual({ok:true,opportunity:record.id,stage:stages[0]});
+  expect(await run(check({...sale,mode:'force'}))).toEqual({ok:false,error:'invalid-sale'});
+  expect(writes()).toHaveLength(0);
+ });
+ it('refuses reference collisions on search and on the authoritative read',async()=>{
+  const collision={...record,name:'Rangel | Different Office | ABCD1234'};
+  for(const action of [check,sync]){
+   start();page([collision]);
+   expect(await run(action())).toEqual({ok:false,error:'opportunity-conflict'});
+   start();page([record]);next({opportunity:collision});
+   expect(await run(action())).toEqual({ok:false,error:'opportunity-mismatch'});
+   start();page([record]);next({opportunity:{...record,monetaryValue:910}});
+   expect(await run(action())).toEqual({ok:false,error:'opportunity-drift'});
+   start();page([record]);next({opportunity:{...record,pipelineStageId:'stage-4'}});
+   expect(await run(action())).toEqual({ok:false,error:'opportunity-drift'});
+  }
+  expect(writes()).toHaveLength(0);
+ });
+ it.each(['timeout','unknown','duplicate','empty'])('recovers an exact committed create after %s using only GET',async failure=>{
+  start();page([]);
+  if(failure==='timeout')fetcher.mockRejectedValueOnce(Error('sensitive'));
+  if(failure==='unknown')next({message:'sensitive'},502);
+  if(failure==='duplicate')next({code:'OPPORTUNITY_NO_DUPLICATE',meta:{existingId:near.id}},400);
+  if(failure==='empty')next({},201);
+  page([record,near]);next({opportunity:record});
+  expect(await run(sync())).toEqual({ok:true,opportunity:record.id,stage:stages[0]});
+  expect(writes()).toHaveLength(1);
+  expect(writes()[0][1]?.method).toBe('POST');
+  expect(fetcher.mock.calls.slice(4).map(([url])=>url)).toEqual([fetcher.mock.calls[2][0],base+'/opportunities/'+record.id]);
+ });
+ it('rechecks duplicate-policy without ever targeting a contact-only suggestion',async()=>{
+  start();page([]);next({code:'OPPORTUNITY_NO_DUPLICATE',meta:{existingId:near.id}},400);page([near]);
+  expect(await run(sync())).toEqual({ok:false,error:'duplicate-policy'});
+  expect(fetcher.mock.calls).toHaveLength(5);
+  expect(fetcher.mock.calls.some(([url])=>String(url).endsWith(near.id))).toBe(false);
+  expect(writes()).toHaveLength(1);
+ });
+ it('keeps uncertain creates on hold for conflicts, drift or an empty second read',async()=>{
+  start();page([]);next({},503);page([record,{...record,id:'other-123'}]);
+  expect(await run(sync())).toEqual({ok:false,error:'opportunity-conflict',uncertain:true});
+  start();page([]);next({},503);page([record]);next({opportunity:{...record,status:'won'}});
+  expect(await run(sync())).toEqual({ok:false,error:'opportunity-drift',uncertain:true});
+  start();page([]);next({},503);page([]);
+  expect(await run(sync())).toEqual({ok:false,error:'opportunity-write-503',uncertain:true});
+  expect(writes()).toHaveLength(3);
+  expect(writes().every(([,init])=>init?.method==='POST')).toBe(true);
+ });
+ it('checks a lost update by its pinned ID with no second PUT',async()=>{
+  start();next({opportunity:record});fetcher.mockRejectedValueOnce(Error('timeout'));
+  next({opportunity:{...record,pipelineStageId:'stage-1'}});
+  expect(await run(sync({...sale,building:'More precise address',opportunity:record.id,phase:'contacted'})))
+    .toEqual({ok:true,opportunity:record.id,stage:stages[1]});
+  expect(writes()).toHaveLength(1);
+  expect(data()).not.toHaveProperty('name');
+  expect(fetcher.mock.calls[4][0]).toBe(base+'/opportunities/'+record.id);
+ });
+ it('does not claim a committed write if a building changed during verification',async()=>{
+  start();page([]);next({opportunity:record},201);
+  next({opportunity:{...record,name:'Rangel | Different Office | ABCD1234'}});
+  expect(await run(sync())).toEqual({ok:false,error:'verify-mismatch',uncertain:true});
+  expect(writes()).toHaveLength(1);
  });
  it('pins the opportunity, pipeline, location, reference, status and contact before updating',async()=>{
   for(const patch of [{id:'other-101'},{name:'Rangel | Other | 1234AAAA'},{pipelineId:'other-pipeline'},
