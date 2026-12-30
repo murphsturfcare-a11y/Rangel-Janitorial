@@ -78,9 +78,52 @@ function tagged(name:string,ref:string){
  return name.startsWith('Rangel | ')&&name.endsWith(' | '+ref)&&name.split('|').length===3;
 }
 
-// Never forward inbound paths or provider response data. No contact update,
-// workflow enrollment, upsert by contact or automatic retry after a write.
-export async function salesSync(crm:Crm,location:string,body:unknown){
+function opportunityName(b:Sale){
+ return 'Rangel | '+b.building.trim()+' | '+b.ref;
+}
+
+// This lookup is shared by initial sync, read-only review and recovery. A short
+// reference is not enough on its own to link a new request to an existing deal.
+type Lookup={error:string}|{found?:Json & {id:string;name:string}};
+async function lookup(crm:Crm,b:Sale,p:Pipeline):Promise<Lookup>{
+ let existing=b.opportunity;
+ if(!existing){
+  const query=new URLSearchParams({locationId:b.location,pipelineId:p.id,contactId:b.contact,status:'all',limit:'100',query:b.ref});
+  const page=await crm('/opportunities/search?'+query,undefined,'v3');
+  if(!obj(page)||page.error)return {error:'search-read-'+code(page)};
+  const rows=page.opportunities;
+  // Some provider responses include a cursor even on the final page.
+  // Check the complete count rather than trusting or following that URL.
+  if(!Array.isArray(rows)||rows.length>=100||!obj(page.meta))return {error:'search-incomplete'};
+  const total=page.meta.total;
+  if(!(typeof total==='number'||typeof total==='string'&&/^\d+$/.test(total))||
+     Number(total)!==rows.length)return {error:'search-incomplete'};
+  if(!rows.every(r=>related(r,b,p)))return {error:'search-identity'};
+  const hits=rows.filter(r=>r.name.toUpperCase().includes(b.ref));
+  if(hits.length>1||hits.length&&hits[0].name!==opportunityName(b))return {error:'opportunity-conflict'};
+  existing=hits[0]?.id;
+ }
+ if(!existing)return {};
+ const before=await crm('/opportunities/'+existing,undefined,'v3');
+ if(!obj(before)||before.error)return {error:'opportunity-read-'+code(before)};
+ const old=before.opportunity;
+ // A known, server-owned link can predate a more specific walkthrough
+ // address. Never rename the provider's record from a changed portal label.
+ if(!related(old,b,p)||old.id!==existing||!tagged(old.name,b.ref)||!p.stages.some(s=>s.id===old.pipelineStageId)||
+   (!b.opportunity||b.phase==='abandoned')&&old.name!==opportunityName(b))return {error:'opportunity-mismatch'};
+ return {found:old};
+}
+
+// The bridge's check action strips write capability and independently stops
+// before the mutation path. A caller cannot turn a check into a sync via JSON.
+export function salesCheck(crm:Crm,location:string,body:unknown){
+ return reconcile((path,_,version)=>crm(path,undefined,version),location,body,true);
+}
+export function salesSync(crm:Crm,location:string,body:unknown){
+ return reconcile(crm,location,body,false);
+}
+
+async function reconcile(crm:Crm,location:string,body:unknown,checkOnly:boolean){
  let writing=false;
  const fail=(error:string)=>({ok:false,error,...(writing?{uncertain:true}:{})});
  if(!valid(body,location))return fail('invalid-sale');
@@ -109,59 +152,54 @@ export async function salesSync(crm:Crm,location:string,body:unknown){
   if(choices.length!==1)return fail('pipeline-mismatch');
   const p=choices[0];
 
-  let existing=b.opportunity;
-  if(!existing){
-   // Request only this reference before creating. The full contact
-   // may already have separate bookings and proposals for other buildings.
-   const query=new URLSearchParams({locationId:location,pipelineId:p.id,contactId:b.contact,status:'all',limit:'100',query:b.ref});
-   const page=await crm('/opportunities/search?'+query,undefined,'v3');
-   if(!obj(page)||page.error)return fail('search-read-'+code(page));
-   const rows=page.opportunities;
-   // Some provider responses include a cursor even on the final page.
-   // Check the complete count rather than trusting or following that URL.
-   if(!Array.isArray(rows)||rows.length>=100||!obj(page.meta))return fail('search-incomplete');
-   const total=page.meta.total;
-   if(!(typeof total==='number'||typeof total==='string'&&/^\d+$/.test(total))||
-      Number(total)!==rows.length)return fail('search-incomplete');
-   if(!rows.every(r=>related(r,b,p)))return fail('search-identity');
-   const hits=rows.filter(r=>r.name.toUpperCase().includes(b.ref));
-   if(hits.length>1||hits.length&&!tagged(hits[0].name,b.ref))return fail('opportunity-conflict');
-   existing=hits[0]?.id;
-  }
-  const read=(ref:string)=>crm('/opportunities/'+ref,undefined,'v3');
-  let prior:Json|undefined;
-  if(existing){
-   const before=await read(existing);
-   if(!obj(before)||before.error)return fail('opportunity-read-'+code(before));
-   const old=before.opportunity;
-   if(!related(old,b,p)||old.id!==existing||!tagged(old.name,b.ref)||!p.stages.some(s=>s.id===old.pipelineStageId)||
-     b.phase==='abandoned'&&!internal(old.name.split('|')[1]))return fail('opportunity-mismatch');
-   prior=old;
-  }
+  const current=await lookup(crm,b,p);
+  if('error' in current)return fail(current.error);
+  const prior=current.found;
+  const existing=prior?.id;
+  if(checkOnly&&!existing)return fail('opportunity-missing');
   const stage=stageFor(p,b.phase,prior);
   if(!stage)return fail('stage-mismatch');
   const state=['won','lost','abandoned'].includes(b.phase)?b.phase:'open';
   const matches=(value:Json)=>value.pipelineStageId===stage.id&&value.status===state&&value.monetaryValue===b.amount;
   const success=(opportunity:string)=>({ok:true,opportunity,stage:stage.name});
-  if(existing&&prior&&matches(prior))return success(existing);
+  if(prior&&matches(prior))return success(prior.id);
+  // We may observe another process's commit after a timeout. A previously
+  // unlinked record with different terms must never be rolled back by a retry.
+  if(checkOnly||prior&&!b.opportunity)return fail('opportunity-drift');
   if(prior&&prior.status!=='open')return fail('already-closed');
+  const name=prior?.name??opportunityName(b);
   const change={pipelineStageId:stage.id,status:state,monetaryValue:b.amount};
-  writing=true;
-  const result=existing?await crm('/opportunities/'+existing,change,'v3','PUT'):
-   await crm('/opportunities/',{...change,contactId:b.contact,locationId:location,pipelineId:p.id,name:'Rangel | '+b.building.trim()+' | '+b.ref},'v3');
-  if(!existing&&obj(result)&&result.error===400){
-   // An explicit provider refusal is safe to revisit after the policy is fixed.
-   // In particular, never adopt an old deal for another building.
-   if(result.reason==='OPPORTUNITY_NO_DUPLICATE')return {ok:false,error:'duplicate-policy'};
-   if(result.reason==='OPPORTUNITY_NO_OWNER_PERMISSION')return {ok:false,error:'pipeline-owner'};
+  // A failed create can still have committed. Recheck once with GET only,
+  // without adopting provider-suggested IDs or repeating POST/PUT.
+  async function recover(error:string,refused=false){
+   try{
+    const checked=await lookup(crm,b,p);
+    if('found' in checked&&checked.found){
+     const saved=checked.found;
+     return saved.name===name&&matches(saved)?success(saved.id):fail('opportunity-drift');
+    }
+    if('error' in checked&&['opportunity-mismatch','opportunity-conflict','search-identity'].includes(checked.error))
+     return fail(checked.error);
+   }catch{/* Preserve the original write result if the read is unavailable. */}
+   return refused?{ok:false,error}:fail(error);
   }
-  if(!obj(result)||result.error)return fail('opportunity-write-'+code(result));
+  writing=true;
+  let result:unknown;
+  try{
+   result=existing?await crm('/opportunities/'+existing,change,'v3','PUT'):
+    await crm('/opportunities/',{...change,contactId:b.contact,locationId:location,pipelineId:p.id,name},'v3');
+  }catch{return recover('write-unconfirmed');}
+  if(!existing&&obj(result)&&result.error===400){
+   if(result.reason==='OPPORTUNITY_NO_DUPLICATE')return recover('duplicate-policy',true);
+   if(result.reason==='OPPORTUNITY_NO_OWNER_PERMISSION')return recover('pipeline-owner',true);
+  }
+  if(!obj(result)||result.error)return recover('opportunity-write-'+code(result));
   const ref=obj(result.opportunity)?result.opportunity.id:undefined;
-  if(!id(ref)||existing&&ref!==existing)return fail('opportunity-unconfirmed');
-  const after=await read(ref);
+  if(!id(ref)||existing&&ref!==existing)return recover('opportunity-unconfirmed');
+  const after=await crm('/opportunities/'+ref,undefined,'v3');
   if(!obj(after)||after.error)return fail('verify-read-'+code(after));
   const saved=after.opportunity;
-  if(!related(saved,b,p)||saved.id!==ref||!tagged(saved.name,b.ref)||!matches(saved))return fail('verify-mismatch');
+  if(!related(saved,b,p)||saved.id!==ref||saved.name!==name||!matches(saved))return fail('verify-mismatch');
   return success(ref);
  }catch{return fail(writing?'write-unconfirmed':'read-unavailable');}
 }
